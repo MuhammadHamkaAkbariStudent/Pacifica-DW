@@ -22,9 +22,16 @@ Dokumen ini memuat aturan keras yang wajib dipatuhi oleh seluruh pengembang dan 
 - **Anomali Iklan:** Baris iklan dengan nilai tidak logis (mis. klik > tayangan, tayangan 0 namun klik > 0, konversi > 0 namun klik 0) **TIDAK dibuang**; wajib ditandai pada kolom `quality_flag` dan tetap dimuat ke `FACT_MARKETING_ENGAGEMENT`.
 - **Desain `FACT_DAILY_SALES`:** Dimuat penuh dengan baris nol (*dense / zero-filled*) sebanyak **6.376 baris** (`797` tanggal × `8` kategori produk; kombinasi tanpa transaksi diisi `0`).
 
-## 3. Arsitektur Dashboard & Akses Data (RBAC)
-- Dashboard **Streamlit + Plotly** hanya boleh membaca **`schema mart`** melalui role PostgreSQL **`analyst_reader`**.
-- Dilarang membaca `schema raw`, `schema clean`, atau berkas Excel/CSV mentah langsung dari dashboard.
+## 3. Arsitektur Dashboard, Database & Akses Data (RBAC)
+- **Database:** PostgreSQL 18 (`postgres:18`).
+- **4 Role Teknis RBAC (*Least Privilege*):**
+  - `role_dba`: akses penuh administrasi database Data Warehouse (`dw_project`).
+  - `role_etl_pipeline`: khusus baca/tulis data proses ETL pada schema `raw`, `clean`, `dw`, dan `audit` (tanpa hak `DROP` atau mengubah struktur tabel).
+  - `role_data_analyst`: hanya baca (`SELECT`) pada schema `dw` dan `mart`.
+  - `role_bi_viewer`: khusus baca (`SELECT`) pada schema `mart` saja; dipakai oleh dashboard Streamlit dan para manajer.
+  - *Catatan Governance:* Sales Operations Staff (Operational Data Steward) bekerja di sistem sumber dan tidak diberi akses langsung ke database DW (cukup melihat dashboard lewat `role_bi_viewer`).
+- Dashboard **Streamlit + Plotly** wajib terhubung ke PostgreSQL memakai **`role_bi_viewer`** dan hanya boleh membaca **`schema mart`**.
+- Dilarang membaca `schema raw`, `schema clean`, `schema dw`, atau berkas Excel/CSV mentah langsung dari dashboard.
 - Mata uang di DW adalah USD (simulasi); konversi IDR (jika ada) hanya dilakukan di lapisan UI. Wajib menampilkan label jelas bahwa data iklan bersifat **SINTETIS / SIMULASI** dan lokasi mal (`Golden Bay Galleria`) adalah hasil **ADAPTASI**.
 
 ## 4. Target Uji Rekonsiliasi (`PASS` Wajib)
