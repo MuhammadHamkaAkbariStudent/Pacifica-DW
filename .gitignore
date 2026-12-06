@@ -1,0 +1,15 @@
+# Environment variables & secrets
+.env
+
+# Local context & working notes
+context/
+
+# Runtime logs & database backups
+logs/
+backups/
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
