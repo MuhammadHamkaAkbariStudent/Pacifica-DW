@@ -14,7 +14,7 @@ Data Warehouse, pipeline ETL, orkestrasi Apache Airflow, dan dashboard analitik 
 
 ## Status Pengerjaan
 - [x] **Tahap 1:** Fondasi repositori (Git, konfigurasi dasar, `AGENTS.md`, stub dokumentasi, dan kerangka direktori).
-- [ ] **Tahap 2:** Docker PostgreSQL 18, DDL schema/tabel/view, dan inisialisasi RBAC (4 role).
+- [x] **Tahap 2:** Docker PostgreSQL 18, DDL schema/tabel/view, dan inisialisasi RBAC (4 role).
 - [ ] **Tahap 3:** Pipeline ETL Python, integrasi Nager.Date Holiday API, validasi, dan uji rekonsiliasi.
 - [ ] **Tahap 4:** Dashboard interaktif Streamlit + Plotly.
 - [ ] **Tahap 5:** Orkestrasi Airflow, skrip backup/restore, evaluasi SUS, dan dokumentasi akhir.
