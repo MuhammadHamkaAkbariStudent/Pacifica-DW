@@ -37,7 +37,8 @@ WITH metrics AS (
         (SELECT COALESCE(SUM(total_sales_amount), 0.00) FROM mart.v_holiday_sales)           AS mart_holiday_amt,
         (SELECT COUNT(*) FROM mart.v_cross_channel_segment)                                  AS mart_seg_rows,
         (SELECT COALESCE(SUM(total_sales_amount), 0.00) FROM mart.v_cross_channel_segment)   AS mart_seg_sales_amt,
-        (SELECT COALESCE(SUM(ads_user_count), 0) FROM mart.v_cross_channel_segment)          AS mart_seg_ads_rows
+        (SELECT COALESCE(SUM(ads_user_count), 0) FROM mart.v_cross_channel_segment)          AS mart_seg_ads_rows,
+        (SELECT COALESCE(SUM(ads_user_count), 0) FROM mart.v_marketing_engagement_summary)   AS mart_eng_ads_rows
 )
 SELECT check_id, check_name, expected_value, actual_value, diff_value, status
 FROM (
@@ -121,13 +122,14 @@ FROM (
 
     UNION ALL
     SELECT 9,
-           'mart views reconciliation (v_sales_performance, v_holiday_sales, v_cross_channel_segment)',
-           '99457 | 6376 | 16 | 68551365.91 | 10000',
-           mart_sales_rows || ' | ' || mart_holiday_rows || ' | ' || mart_seg_rows || ' | ' || mart_sales_amt || ' | ' || mart_seg_ads_rows,
+           'mart views reconciliation (v_sales_performance, v_holiday_sales, v_cross_channel_segment, v_marketing_engagement_summary)',
+           '99457 | 6376 | 16 | 68551365.91 | 10000 | 10000',
+           mart_sales_rows || ' | ' || mart_holiday_rows || ' | ' || mart_seg_rows || ' | ' || mart_sales_amt || ' | ' || mart_seg_ads_rows || ' | ' || mart_eng_ads_rows,
            (mart_sales_amt - dw_sales_amt)::TEXT,
            CASE WHEN mart_sales_rows = 99457 AND mart_sales_amt = 68551365.91
                      AND mart_holiday_rows = 6376 AND mart_holiday_amt = 68551365.91
-                     AND mart_seg_rows = 16 AND mart_seg_sales_amt = 68551365.91 AND mart_seg_ads_rows = 10000
+                     AND mart_seg_rows = 16 AND mart_seg_sales_amt = 68551365.91
+                     AND mart_seg_ads_rows = 10000 AND mart_eng_ads_rows = 10000
                 THEN 'PASS' ELSE 'FAIL' END
     FROM metrics
 ) AS checks

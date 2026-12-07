@@ -195,6 +195,16 @@ def verify_marts() -> dict[str, Any]:
                 """
             )
             v_seg_cnt, v_seg_sales_sum, v_seg_ads_cnt = cur.fetchone()
+
+            cur.execute(
+                """
+                SELECT
+                    COUNT(DISTINCT engagement_level_key)::INT,
+                    COALESCE(SUM(ads_user_count), 0)::INT
+                FROM mart.v_marketing_engagement_summary;
+                """
+            )
+            v_eng_bands, v_eng_ads_cnt = cur.fetchone()
     finally:
         viewer_conn.close()
 
@@ -206,17 +216,21 @@ def verify_marts() -> dict[str, Any]:
         and v_seg_cnt == 16
         and v_seg_sales_sum == EXPECTED_SALES_TOTAL
         and v_seg_ads_cnt == EXPECTED_ADS_ROWS
+        and v_eng_bands == 12
+        and v_eng_ads_cnt == EXPECTED_ADS_ROWS
     ):
         raise RuntimeError(
             f"Verifikasi Data Mart GAGAL: v_sales=({v_sales_cnt}, {v_sales_sum}), "
             f"v_holiday=({v_hol_cnt}, {v_hol_sum}), "
-            f"v_cross_channel=({v_seg_cnt}, {v_seg_sales_sum}, {v_seg_ads_cnt})"
+            f"v_cross_channel=({v_seg_cnt}, {v_seg_sales_sum}, {v_seg_ads_cnt}), "
+            f"v_marketing_engagement=({v_eng_bands}, {v_eng_ads_cnt})"
         )
 
     mart_summary = {
         "v_sales_performance": (v_sales_cnt, str(v_sales_sum)),
         "v_holiday_sales": (v_hol_cnt, str(v_hol_sum)),
         "v_cross_channel_segment": (v_seg_cnt, str(v_seg_sales_sum), v_seg_ads_cnt),
+        "v_marketing_engagement_summary": (v_eng_bands, v_eng_ads_cnt),
     }
     logger.info("Verifikasi Data Mart (role_bi_viewer) PASS: %s", mart_summary)
     return mart_summary

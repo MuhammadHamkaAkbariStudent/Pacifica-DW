@@ -1,0 +1,472 @@
+"""Komponen UI, desain tema Plotly, navigasi Material, kontrol mata uang USD/IDR,
+Reset Filter, kotak insight 4-tahap berwarna lembut, serta tombol ekspor CSV.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Any
+
+import pandas as pd
+import plotly.graph_objects as go
+import streamlit as st
+
+# Palet warna konsisten & ramah buta warna (Pacifica Ocean Light Theme)
+PALETTE = {
+    "teal": "#0F766E",
+    "teal_dark": "#115E59",
+    "navy": "#1E3A8A",
+    "amber": "#D97706",
+    "coral": "#DC2626",
+    "sky": "#0284C7",
+    "violet": "#6D28D9",
+    "emerald": "#059669",
+    "slate": "#64748B",
+}
+
+CATEGORY_COLOR_SEQUENCE = [
+    "#0F766E",
+    "#1E3A8A",
+    "#0284C7",
+    "#D97706",
+    "#059669",
+    "#6D28D9",
+    "#DC2626",
+    "#64748B",
+]
+
+DEFAULT_IDR_RATE = 16_000
+
+
+def inject_custom_css() -> None:
+    """Menyuntikkan CSS ringan untuk hierarki warna lembut, panel berdimensi, dan metrik tanpa terpotong."""
+    st.markdown(
+        """
+<style>
+/* Pastikan latar kanvas & penghapusan nav bawaan aktif instan meski config.toml belum direstart */
+.stApp {
+    background-color: #EEF3F7;
+}
+[data-testid="stSidebarNav"] {
+    display: none !important;
+}
+.block-container {
+    padding-top: 1.25rem;
+    padding-bottom: 2.5rem;
+}
+
+/* Sidebar cool ocean-mist dengan border halus & kontras input putih */
+[data-testid="stSidebar"] {
+    background-color: #E6EFF4;
+    border-right: 1px solid #CBD5E1;
+}
+[data-testid="stSidebar"] .stSelectbox div[data-baseweb="select"],
+[data-testid="stSidebar"] .stMultiSelect div[data-baseweb="select"],
+[data-testid="stSidebar"] .stDateInput input {
+    background-color: #FFFFFF;
+}
+
+/* Panel berborder putih bersih di atas kanvas #EEF3F7 */
+[data-testid="stVerticalBlockBorderWrapper"] {
+    background-color: #FFFFFF;
+    border-color: #D5E0EA !important;
+    border-radius: 12px !important;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+}
+
+/* Kartu KPI: aksen warna lembut di tepi atas & ukuran angka proporsional agar tidak ellipsis */
+[data-testid="stMetric"] {
+    background-color: #FFFFFF;
+    border: 1px solid #D5E0EA;
+    border-top: 3px solid #0F766E;
+    border-radius: 12px;
+    padding: 0.85rem 1rem !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+[data-testid="stMetricLabel"] p {
+    font-size: 0.84rem !important;
+    font-weight: 600 !important;
+    color: #334155 !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: unset !important;
+}
+[data-testid="stMetricValue"] {
+    font-size: 1.52rem !important;
+    font-weight: 700 !important;
+    color: #0F172A !important;
+    line-height: 1.2 !important;
+}
+[data-testid="stMetricDelta"] {
+    font-size: 0.78rem !important;
+    white-space: normal !important;
+}
+
+/* Hero Banner Pacifica Ocean */
+.pacifica-hero {
+    background: linear-gradient(125deg, #0F3D5E 0%, #0F766E 100%);
+    border-radius: 14px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.1rem;
+    color: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(15, 61, 94, 0.14);
+}
+.pacifica-hero h1 {
+    font-size: 1.55rem;
+    font-weight: 700;
+    margin: 0 0 0.35rem 0;
+    color: #FFFFFF;
+    letter-spacing: -0.01em;
+}
+.pacifica-hero p {
+    margin: 0;
+    color: #E2E8F0;
+    font-size: 0.93rem;
+    line-height: 1.45;
+}
+.badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+.badge-adapt {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #F0F9FF;
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    padding: 0.22rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.77rem;
+    font-weight: 600;
+}
+.badge-synth {
+    background-color: #FEF3C7;
+    color: #92400E;
+    border: 1px solid #FDE68A;
+    padding: 0.22rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.77rem;
+    font-weight: 600;
+}
+.badge-rbac {
+    background-color: #DCFCE7;
+    color: #166534;
+    border: 1px solid #86EFAC;
+    padding: 0.22rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.77rem;
+    font-weight: 600;
+}
+
+/* Banner Disclaimer Data Iklan Sintetis */
+.synth-disclaimer {
+    background-color: #FFFBEB;
+    border: 1px solid #F59E0B;
+    border-left: 5px solid #D97706;
+    border-radius: 10px;
+    padding: 0.9rem 1.15rem;
+    margin-bottom: 1rem;
+    color: #78350F;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+/* Sub-kartu berwarna pastel lembut untuk Kotak Insight 4-Tahap */
+.insight-card {
+    border-radius: 10px;
+    padding: 0.9rem 1rem;
+    height: 100%;
+    min-height: 155px;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: #1E293B;
+}
+.insight-card-1 { background-color: #F0FDFA; border: 1px solid #99F6E4; border-left: 4px solid #0F766E; }
+.insight-card-2 { background-color: #EFF6FF; border: 1px solid #BFDBFE; border-left: 4px solid #1E40AF; }
+.insight-card-3 { background-color: #FFFBEB; border: 1px solid #FDE68A; border-left: 4px solid #D97706; }
+.insight-card-4 { background-color: #ECFDF5; border: 1px solid #A7F3D0; border-left: 4px solid #059669; }
+.insight-step-title {
+    font-size: 0.79rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.4rem;
+}
+
+/* Kartu tint lembut untuk pemisahan segmen Sales only vs Ads only */
+.scope-card-sales {
+    background-color: #F0F9FF;
+    border: 1px solid #BAE6FD;
+    border-left: 4px solid #0284C7;
+    border-radius: 10px;
+    padding: 0.8rem 1rem;
+    margin-bottom: 0.6rem;
+    font-size: 0.89rem;
+    color: #0C4A6E;
+}
+.scope-card-ads {
+    background-color: #FFFBEB;
+    border: 1px solid #FDE68A;
+    border-left: 4px solid #D97706;
+    border-radius: 10px;
+    padding: 0.8rem 1rem;
+    margin-bottom: 0.6rem;
+    font-size: 0.89rem;
+    color: #78350F;
+}
+
+/* Penanda merk di sidebar */
+.sidebar-brand {
+    background: linear-gradient(125deg, #0F3D5E 0%, #0F766E 100%);
+    color: #FFFFFF;
+    border-radius: 10px;
+    padding: 0.75rem 0.9rem;
+    margin-bottom: 0.8rem;
+}
+.sidebar-brand-title {
+    font-size: 0.98rem;
+    font-weight: 700;
+    margin: 0;
+}
+.sidebar-brand-sub {
+    font-size: 0.75rem;
+    color: #CCFBF1;
+    margin: 0.15rem 0 0 0;
+}
+</style>
+""",
+        unsafe_allow_html=True,
+    )
+
+
+def render_sidebar_navigation() -> None:
+    """Menu navigasi sidebar rapi dengan ikon Material (menggantikan label mentah 'app')."""
+    from streamlit.errors import StreamlitPageNotFoundError
+
+    st.sidebar.markdown(
+        '<div class="sidebar-brand">'
+        '<div class="sidebar-brand-title">Pacifica Retail BI</div>'
+        '<div class="sidebar-brand-sub">Golden Bay Galleria · Data Mart</div>'
+        "</div>",
+        unsafe_allow_html=True,
+    )
+    st.sidebar.markdown("##### :material/explore: Navigasi Halaman")
+    nav_items = [
+        ("app.py", "Ringkasan Eksekutif", ":material/dashboard:"),
+        ("pages/1_Sales_Performance.py", "1. Kinerja Penjualan", ":material/trending_up:"),
+        ("pages/2_Holiday_Sales.py", "2. Hari Libur & Akhir Pekan", ":material/event_available:"),
+        ("pages/3_Cross_Channel_Segment.py", "3. Segmen Lintas Kanal", ":material/hub:"),
+    ]
+    for target, label, icon in nav_items:
+        try:
+            st.sidebar.page_link(target, label=label, icon=icon)
+        except StreamlitPageNotFoundError:
+            # Terjadi hanya saat halaman di pages/ dijalankan terisolasi lewat AppTest.from_file
+            continue
+    st.sidebar.divider()
+
+
+def render_page_header(title: str, subtitle: str, show_ads_badge: bool = True) -> None:
+    """Merender hero header halaman seragam tanpa baris kosong HTML agar aman dari bug Markdown."""
+    badges = [
+        '<span class="badge-adapt">LOKASI ADAPTASI: Golden Bay Galleria, California (USD Simulasi)</span>',
+    ]
+    if show_ads_badge:
+        badges.append(
+            '<span class="badge-synth">DATA IKLAN: SINTETIS / SIMULASI (Asosiasi Segmen)</span>'
+        )
+    badges.append('<span class="badge-rbac">AKSES DATA: schema mart (role_bi_viewer)</span>')
+
+    badges_html = "".join(badges)
+    html_block = (
+        '<div class="pacifica-hero">'
+        f"<h1>{title}</h1>"
+        f"<p>{subtitle}</p>"
+        f'<div class="badge-row">{badges_html}</div>'
+        "</div>"
+    )
+    st.markdown(html_block, unsafe_allow_html=True)
+
+
+def render_synthetic_ads_disclaimer() -> None:
+    """Banner disclaimer tegas khusus analisis iklan sintetis & lintas kanal."""
+    html_block = (
+        '<div class="synth-disclaimer">'
+        "<strong>Peringatan Transparansi &amp; Metodologi Lintas Kanal:</strong><br>"
+        "1. Seluruh metrik pemasaran/iklan digital (<code>10.000</code> pengguna) bersifat "
+        "<strong>SINTETIS / SIMULASI</strong>, sedangkan lokasi mal (<code>Golden Bay Galleria</code>) "
+        "adalah hasil <strong>ADAPTASI</strong>.<br>"
+        "2. Tidak terdapat ID pelanggan bersama antara transaksi kasir dan iklan "
+        "(<code>customer_id != user_id</code>). Perbandingan di bawah ini murni bersifat "
+        "<strong>ASOSIASI pada tingkat segmen demografi</strong>, bukan atribusi maupun hubungan sebab-akibat."
+        "</div>"
+    )
+    st.markdown(html_block, unsafe_allow_html=True)
+
+
+def render_currency_sidebar() -> tuple[str, int]:
+    """Kontrol konversi mata uang UI-only (USD asli vs simulasi tampilan IDR) di sidebar."""
+    if "ui_currency" not in st.session_state:
+        st.session_state["ui_currency"] = "USD ($)"
+    if "ui_idr_rate" not in st.session_state:
+        st.session_state["ui_idr_rate"] = DEFAULT_IDR_RATE
+
+    st.sidebar.markdown("##### :material/currency_exchange: Tampilan Mata Uang")
+    currency_choice = st.sidebar.segmented_control(
+        "Pilih Mata Uang (UI)",
+        options=["USD ($)", "IDR (Rp)"],
+        key="ui_currency",
+        help="Nilai asli di Data Mart disimpan dalam USD (simulasi). Konversi IDR hanya dilakukan pada tampilan UI.",
+    )
+    if not currency_choice:
+        currency_choice = "USD ($)"
+
+    idr_rate = int(st.session_state.get("ui_idr_rate", DEFAULT_IDR_RATE))
+    if currency_choice == "IDR (Rp)":
+        idr_rate = st.sidebar.slider(
+            "Kurs Simulasi (IDR per 1 USD)",
+            min_value=14_000,
+            max_value=17_500,
+            step=100,
+            key="ui_idr_rate",
+        )
+        st.sidebar.caption(f"Simulasi UI: `1 USD = Rp {idr_rate:,}` (data DB tetap USD).")
+
+    currency_code = "IDR" if currency_choice == "IDR (Rp)" else "USD"
+    return currency_code, idr_rate
+
+
+def render_reset_filters_button(defaults: dict[str, Any], button_key: str = "btn_reset_filters") -> None:
+    """Tombol Reset Filter 1-klik di sidebar dengan ikon Material."""
+    def _on_reset() -> None:
+        for k, v in defaults.items():
+            st.session_state[k] = v
+
+    st.sidebar.button(
+        "Reset Semua Filter",
+        key=button_key,
+        icon=":material/restart_alt:",
+        on_click=_on_reset,
+        width="stretch",
+        help="Kembalikan seluruh filter halaman ini dan tampilan mata uang ke pengaturan awal.",
+    )
+
+
+def convert_currency_value(amount_usd: float, currency: str = "USD", idr_rate: int = DEFAULT_IDR_RATE) -> float:
+    """Mengonversi angka USD ke mata uang pilihan hanya untuk lapisan UI."""
+    if currency == "IDR":
+        return float(amount_usd) * float(idr_rate)
+    return float(amount_usd)
+
+
+def format_currency(
+    amount_usd: float,
+    currency: str = "USD",
+    idr_rate: int = DEFAULT_IDR_RATE,
+    compact: bool = False,
+) -> str:
+    """Memformat nilai uang USD atau hasil konversi UI IDR secara konsisten."""
+    val = convert_currency_value(amount_usd, currency=currency, idr_rate=idr_rate)
+    if currency == "IDR":
+        if compact:
+            if abs(val) >= 1_000_000_000_000:
+                return f"Rp {val / 1_000_000_000_000:,.2f} T"
+            if abs(val) >= 1_000_000_000:
+                return f"Rp {val / 1_000_000_000:,.2f} M"
+            if abs(val) >= 1_000_000:
+                return f"Rp {val / 1_000_000:,.1f} Jt"
+        return f"Rp {val:,.0f}"
+
+    if compact:
+        if abs(val) >= 1_000_000:
+            return f"${val / 1_000_000:,.2f}M"
+        if abs(val) >= 1_000:
+            return f"${val / 1_000:,.1f}K"
+    return f"${val:,.2f}"
+
+
+def format_int(val: int | float) -> str:
+    return f"{int(round(val)):,}"
+
+
+def apply_plotly_theme(
+    fig: go.Figure,
+    height: int = 380,
+    yaxis_title: str | None = None,
+    xaxis_title: str | None = None,
+    show_legend: bool = True,
+    margin: dict[str, int] | None = None,
+) -> go.Figure:
+    """Menerapkan gaya visual Plotly Light Mode bersih (judul diletakkan di luar canvas agar tidak tertimpa modebar)."""
+    layout_kwargs: dict[str, Any] = {
+        "template": "plotly_white",
+        "height": height,
+        "margin": margin or dict(l=16, r=24, t=18, b=28),
+        "paper_bgcolor": "#FFFFFF",
+        "plot_bgcolor": "#FFFFFF",
+        "font": dict(family="sans-serif", color="#0F172A", size=12),
+        "hoverlabel": dict(bgcolor="#0F172A", font_size=12, font_color="#F8FAFC"),
+        "showlegend": show_legend,
+        "legend": dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1.0),
+        "transition": {"duration": 350, "easing": "cubic-in-out"},
+    }
+    if yaxis_title is not None:
+        layout_kwargs["yaxis_title"] = yaxis_title
+    if xaxis_title is not None:
+        layout_kwargs["xaxis_title"] = xaxis_title
+
+    fig.update_layout(**layout_kwargs)
+    fig.update_xaxes(showgrid=False, linecolor="#CBD5E1")
+    fig.update_yaxes(gridcolor="#E2E8F0", zerolinecolor="#CBD5E1")
+    return fig
+
+
+def _md_inline_to_html(text: str) -> str:
+    """Mengonversi sintaks inline **bold** dan `code` menjadi HTML aman untuk kartu insight."""
+    html = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
+    html = re.sub(r"`([^`]+)`", r"<code>\1</code>", html)
+    return html
+
+
+def render_insight_box(
+    section_title: str,
+    what_happened: str,
+    why_it_happened: str,
+    impact: str,
+    recommendation: str,
+) -> None:
+    """Merender kotak narasi insight 4-tahap dalam 4 kartu pastel semantik dengan ikon Material."""
+    with st.container(border=True):
+        st.markdown(f"#### :material/lightbulb: Ringkasan Insight: {section_title}")
+        c1, c2, c3, c4 = st.columns(4, gap="small")
+        steps = [
+            (c1, "insight-card-1", ":material/insights: 1. Apa yang Terjadi", what_happened),
+            (c2, "insight-card-2", ":material/psychology: 2. Mengapa", why_it_happened),
+            (c3, "insight-card-3", ":material/analytics: 3. Dampak", impact),
+            (c4, "insight-card-4", ":material/task_alt: 4. Rekomendasi", recommendation),
+        ]
+        for col, css_cls, label, body in steps:
+            with col:
+                st.markdown(f"**{label}**")
+                st.markdown(
+                    f'<div class="insight-card {css_cls}">{_md_inline_to_html(body)}</div>',
+                    unsafe_allow_html=True,
+                )
+
+
+def render_csv_download(
+    df: pd.DataFrame,
+    filename: str,
+    label: str = "Unduh Tabel Ringkasan (CSV)",
+    key: str | None = None,
+) -> None:
+    """Tombol ekspor CSV UTF-8 dengan ikon Material."""
+    csv_bytes = df.to_csv(index=False).encode("utf-8-sig")
+    st.download_button(
+        label=label,
+        data=csv_bytes,
+        file_name=filename,
+        mime="text/csv",
+        icon=":material/download:",
+        key=key,
+    )

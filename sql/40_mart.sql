@@ -1,6 +1,6 @@
 -- ============================================================================
 -- 40_mart.sql
--- 3 SQL Views analitis pada schema mart (security_invoker = false agar
+-- 4 SQL Views analitis pada schema mart (security_invoker = false agar
 -- dieksekusi dengan hak pemilik view role_dba sehingga role_bi_viewer dapat
 -- membaca mart.* tanpa diberi akses ke dw.*).
 -- ============================================================================
@@ -164,3 +164,43 @@ LEFT JOIN sales_agg AS sa
     ON dm.demography_key = sa.demography_key
 LEFT JOIN ads_agg AS aa
     ON dm.demography_key = aa.demography_key;
+
+-- 4. mart.v_marketing_engagement_summary
+-- Ringkasan distribusi audiens iklan sintetis per DIM_DEMOGRAPHY x DIM_ENGAGEMENT_LEVEL x quality_flag
+-- (murni kanal iklan tanpa join ke penjualan) agar Halaman 3 dapat menyajikan matriks 12 pita
+-- engagement dan rincian 4 quality_flag 100% dari schema mart melalui role_bi_viewer.
+CREATE OR REPLACE VIEW mart.v_marketing_engagement_summary
+WITH (security_invoker = false)
+AS
+SELECT
+    dm.demography_key,
+    dm.gender,
+    dm.age_group,
+    dm.coverage_scope,
+    el.engagement_level_key,
+    el.view_band,
+    el.click_band,
+    el.level_label,
+    fme.quality_flag,
+    COUNT(*)::BIGINT                                       AS ads_user_count,
+    SUM(fme.ad_views_per_day)::BIGINT                      AS sum_views_for_avg,
+    SUM(fme.ad_clicks_per_day)::BIGINT                     AS sum_clicks_for_avg,
+    SUM(fme.purchase_conversion_rate)::NUMERIC(14, 2)      AS sum_conversion_for_weighted_avg,
+    ROUND(AVG(fme.ad_views_per_day), 2)                    AS avg_views_per_day,
+    ROUND(AVG(fme.ad_clicks_per_day), 2)                   AS avg_clicks_per_day,
+    ROUND(AVG(fme.purchase_conversion_rate), 2)            AS avg_conversion_rate
+FROM dw.fact_marketing_engagement AS fme
+INNER JOIN dw.dim_demography AS dm
+    ON fme.demography_key = dm.demography_key
+INNER JOIN dw.dim_engagement_level AS el
+    ON fme.engagement_level_key = el.engagement_level_key
+GROUP BY
+    dm.demography_key,
+    dm.gender,
+    dm.age_group,
+    dm.coverage_scope,
+    el.engagement_level_key,
+    el.view_band,
+    el.click_band,
+    el.level_label,
+    fme.quality_flag;

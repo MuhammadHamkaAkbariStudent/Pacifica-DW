@@ -128,6 +128,17 @@ def test_mart_views_reconcile_via_bi_viewer() -> None:
                 Decimal("7157"),
                 Decimal("2843"),
             )
+
+            cur.execute(
+                """
+                SELECT
+                    COUNT(DISTINCT engagement_level_key),
+                    COUNT(DISTINCT quality_flag),
+                    SUM(ads_user_count)
+                FROM mart.v_marketing_engagement_summary;
+                """
+            )
+            assert cur.fetchone() == (12, 4, Decimal("10000"))
     finally:
         conn.close()
 

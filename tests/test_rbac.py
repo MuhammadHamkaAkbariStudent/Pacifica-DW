@@ -79,7 +79,7 @@ def test_schema_structure_seed_and_view_ownership() -> None:
             day_type_count = cur.fetchone()[0]
             assert 1 <= day_type_count <= 10
 
-            # 5. Pastikan seluruh 3 view di schema mart dimiliki oleh role_dba
+            # 5. Pastikan seluruh 4 view di schema mart dimiliki oleh role_dba
             cur.execute(
                 """
                 SELECT viewname, viewowner
@@ -92,6 +92,7 @@ def test_schema_structure_seed_and_view_ownership() -> None:
             assert views == [
                 ("v_cross_channel_segment", "role_dba"),
                 ("v_holiday_sales", "role_dba"),
+                ("v_marketing_engagement_summary", "role_dba"),
                 ("v_sales_performance", "role_dba"),
             ]
     finally:
@@ -116,7 +117,7 @@ def test_role_bi_viewer_strict_isolation() -> None:
     """role_bi_viewer HANYA boleh SELECT mart.*, ditolak pada raw/clean/dw/audit dan operasi tulis."""
     conn = _connect_as("role_bi_viewer", "BI_VIEWER_PW")
     try:
-        # 1. SELECT ke seluruh 3 view di mart WAJIB berhasil meski tidak punya akses ke dw.*
+        # 1. SELECT ke seluruh 4 view di mart WAJIB berhasil meski tidak punya akses ke dw.*
         with conn.cursor() as cur:
             cur.execute("SELECT * FROM mart.v_sales_performance LIMIT 5;")
             assert len(cur.fetchall()) <= 5
@@ -126,6 +127,9 @@ def test_role_bi_viewer_strict_isolation() -> None:
 
             cur.execute("SELECT COUNT(*) FROM mart.v_cross_channel_segment;")
             assert cur.fetchone()[0] == 16
+
+            cur.execute("SELECT COALESCE(SUM(ads_user_count), 0) FROM mart.v_marketing_engagement_summary;")
+            assert cur.fetchone()[0] in (0, 10_000)
         conn.rollback()
 
         # 2. Ditolak akses langsung ke raw, clean, dw, audit
@@ -169,6 +173,9 @@ def test_role_data_analyst_read_only_dw_and_mart() -> None:
 
             cur.execute("SELECT COUNT(*) FROM mart.v_cross_channel_segment;")
             assert cur.fetchone()[0] == 16
+
+            cur.execute("SELECT COALESCE(SUM(ads_user_count), 0) FROM mart.v_marketing_engagement_summary;")
+            assert cur.fetchone()[0] in (0, 10_000)
         conn.rollback()
 
         # 2. Ditolak SELECT di raw, clean, audit
@@ -259,6 +266,7 @@ def test_role_etl_pipeline_dml_truncate_sequences_no_ddl() -> None:
             "CREATE TABLE dw._etl_forbidden_ddl (id INT);",
             "ALTER TABLE raw.stg_sales_raw ADD COLUMN _forbidden_col TEXT;",
             "SELECT * FROM mart.v_sales_performance LIMIT 1;",
+            "SELECT * FROM mart.v_marketing_engagement_summary LIMIT 1;",
         ]:
             with pytest.raises(errors.InsufficientPrivilege):
                 with conn.cursor() as cur:
