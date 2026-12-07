@@ -124,28 +124,54 @@ def inject_custom_css() -> None:
 [data-testid="stSidebar"] .stDateInput input {
     color: #0F172A !important;
 }
-/* Seluruh tombol & segmented control di sidebar: latar putih, teks hitam kontras tinggi */
+/* Seluruh tombol & segmented control di sidebar: kontras tegas (terang = teks gelap, aktif = teal + teks putih) */
 [data-testid="stSidebar"] [data-testid="stBaseButton-secondary"],
+[data-testid="stSidebar"] button[kind="secondary"] {
+    background-color: #FFFFFF !important;
+    color: #0F172A !important;
+    border: 1px solid #CBD5E1 !important;
+    opacity: 1 !important;
+}
+[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"] *,
+[data-testid="stSidebar"] button[kind="secondary"] * {
+    color: #0F172A !important;
+    fill: #0F172A !important;
+    opacity: 1 !important;
+}
 [data-testid="stSidebar"] [data-testid="stBaseButton-segmented_control"],
-[data-testid="stSidebar"] [data-testid="stBaseButton-segmented_controlActive"],
-[data-testid="stSidebar"] [data-testid="stButtonGroup"] button,
-[data-testid="stSidebar"] [data-baseweb="button-group"] button {
+[data-testid="stSidebar"] button[kind="segmented_control"],
+[data-testid="stSidebar"] [data-testid="stButtonGroup"] button[aria-pressed="false"],
+[data-testid="stSidebar"] [data-baseweb="button-group"] button[aria-pressed="false"] {
     background-color: #FFFFFF !important;
     color: #0F172A !important;
     border-color: #CBD5E1 !important;
+    opacity: 1 !important;
 }
-[data-testid="stSidebar"] [data-testid="stBaseButton-segmented_controlActive"] {
-    background-color: #CCFBF1 !important;
-    border-color: #14B8A6 !important;
-    font-weight: 700 !important;
-}
-[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"] *,
 [data-testid="stSidebar"] [data-testid="stBaseButton-segmented_control"] *,
-[data-testid="stSidebar"] [data-testid="stBaseButton-segmented_controlActive"] *,
-[data-testid="stSidebar"] [data-testid="stButtonGroup"] button *,
-[data-testid="stSidebar"] [data-baseweb="button-group"] button * {
+[data-testid="stSidebar"] button[kind="segmented_control"] *,
+[data-testid="stSidebar"] [data-testid="stButtonGroup"] button[aria-pressed="false"] *,
+[data-testid="stSidebar"] [data-baseweb="button-group"] button[aria-pressed="false"] * {
     color: #0F172A !important;
     fill: #0F172A !important;
+    opacity: 1 !important;
+}
+[data-testid="stSidebar"] [data-testid="stBaseButton-segmented_controlActive"],
+[data-testid="stSidebar"] button[kind="segmented_controlActive"],
+[data-testid="stSidebar"] [data-testid="stButtonGroup"] button[aria-pressed="true"],
+[data-testid="stSidebar"] [data-baseweb="button-group"] button[aria-pressed="true"] {
+    background-color: #0F766E !important;
+    color: #FFFFFF !important;
+    border-color: #5EEAD4 !important;
+    font-weight: 700 !important;
+    opacity: 1 !important;
+}
+[data-testid="stSidebar"] [data-testid="stBaseButton-segmented_controlActive"] *,
+[data-testid="stSidebar"] button[kind="segmented_controlActive"] *,
+[data-testid="stSidebar"] [data-testid="stButtonGroup"] button[aria-pressed="true"] *,
+[data-testid="stSidebar"] [data-baseweb="button-group"] button[aria-pressed="true"] * {
+    color: #FFFFFF !important;
+    fill: #FFFFFF !important;
+    opacity: 1 !important;
 }
 
 /* Panel berborder putih bersih di atas kanvas #EEF3F7 */
@@ -156,13 +182,17 @@ def inject_custom_css() -> None:
     box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
 }
 
-/* Kartu KPI: aksen warna lembut di tepi atas & ukuran angka proporsional agar tidak ellipsis */
+/* Kartu KPI: aksen warna lembut di tepi atas & tinggi seragam pada grid 3x2 */
 [data-testid="stMetric"] {
     background-color: #FFFFFF;
     border: 1px solid #D5E0EA;
     border-top: 3px solid #0F766E;
     border-radius: 12px;
     padding: 0.85rem 1rem !important;
+    min-height: 196px !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
 }
 [data-testid="stMetricLabel"] p {

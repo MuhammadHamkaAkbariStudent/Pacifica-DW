@@ -54,35 +54,41 @@ ui.render_page_header(
 kpis = db.fetch_executive_kpis()
 monthly_df = db.fetch_executive_monthly_sparklines()
 cat_df = db.fetch_sales_by_category()
-_, qual_df = db.fetch_engagement_and_quality_distribution(exclude_anomalies=False)
+
+# Sparkline khusus bulan kalender penuh (mengecualikan bulan parsial 2023-03 yang hanya 8 hari)
+spark_df = monthly_df[monthly_df["year_month"] < "2023-03"].copy()
 
 rev_spark = [
-    ui.convert_currency_value(v, currency, idr_rate) for v in monthly_df["total_revenue"].tolist()
+    ui.convert_currency_value(v, currency, idr_rate) for v in spark_df["total_revenue"].tolist()
 ]
-inv_spark = monthly_df["total_invoices"].astype(float).tolist()
-unit_spark = monthly_df["total_units"].astype(float).tolist()
+inv_spark = spark_df["total_invoices"].astype(float).tolist()
+unit_spark = spark_df["total_units"].astype(float).tolist()
 aov_spark = [
-    ui.convert_currency_value(v, currency, idr_rate) for v in monthly_df["avg_order_value"].tolist()
+    ui.convert_currency_value(v, currency, idr_rate) for v in spark_df["avg_order_value"].tolist()
 ]
 daily_spark = [
-    ui.convert_currency_value(v, currency, idr_rate) for v in monthly_df["avg_daily_revenue"].tolist()
+    ui.convert_currency_value(v, currency, idr_rate) for v in spark_df["avg_daily_revenue"].tolist()
 ]
-ads_flag_spark = qual_df["ads_user_count"].astype(float).tolist()
 
-# 6 Kartu KPI Utama dengan Sparkline & Ikon Material (tinggi seragam 3x2)
+# 6 Kartu KPI Utama (grid 3x2 seragam, tanpa panah arah pada label statis)
 st.markdown("### :material/monitoring: Indikator Kinerja Utama (KPI Terverifikasi)")
 r1c1, r1c2, r1c3 = st.columns(3, gap="medium")
 with r1c1:
     st.metric(
         label="Total Pendapatan Ritel",
         value=ui.format_currency(kpis["total_revenue"], currency, idr_rate),
-        delta=f"Rekonsiliasi USD: ${kpis['total_revenue_exact']}",
+        delta="Periode 797 hari (Jan 2021 – Mar 2023)",
         delta_color="off",
+        delta_arrow="off",
         icon=":material/payments:",
         border=True,
         chart_data=rev_spark,
         chart_type="area",
-        help="Total nilai penjualan dari 99.457 faktur (aturan sales_amount = price).",
+        help=(
+            f"Total nilai penjualan dari 99.457 faktur (aturan sales_amount = price). "
+            f"Rekonsiliasi USD: ${kpis['total_revenue']:,.2f}. "
+            "Sparkline menampilkan tren bulan kalender penuh (Jan 2021 – Feb 2023)."
+        ),
     )
 with r1c2:
     st.metric(
@@ -90,23 +96,32 @@ with r1c2:
         value=ui.format_int(kpis["total_invoices"]),
         delta="Relasi 1:1 faktur & pelanggan",
         delta_color="off",
+        delta_arrow="off",
         icon=":material/receipt_long:",
         border=True,
         chart_data=inv_spark,
         chart_type="line",
-        help="Jumlah seluruh faktur valid sepanjang 797 hari operasi.",
+        help=(
+            "Jumlah seluruh faktur valid sepanjang 797 hari operasi. "
+            "Sparkline menampilkan tren bulan kalender penuh (Jan 2021 – Feb 2023)."
+        ),
     )
 with r1c3:
+    units_per_inv = kpis["total_units"] / max(kpis["total_invoices"], 1)
     st.metric(
         label="Total Unit Produk Terjual",
         value=ui.format_int(kpis["total_units"]),
-        delta=f"{len(cat_df)} kategori produk aktif",
+        delta=f"~{units_per_inv:.2f} unit/faktur · {len(cat_df)} kategori aktif",
         delta_color="off",
+        delta_arrow="off",
         icon=":material/inventory_2:",
         border=True,
         chart_data=unit_spark,
-        chart_type="bar",
-        help="Akumulasi kuantitas barang yang terjual di seluruh kategori.",
+        chart_type="area",
+        help=(
+            "Akumulasi kuantitas barang yang terjual di seluruh kategori. "
+            "Sparkline menampilkan tren bulan kalender penuh (Jan 2021 – Feb 2023)."
+        ),
     )
 
 r2c1, r2c2, r2c3 = st.columns(3, gap="medium")
@@ -114,38 +129,46 @@ with r2c1:
     st.metric(
         label="Rata-rata Nilai Faktur (AOV)",
         value=ui.format_currency(kpis["avg_order_value"], currency, idr_rate),
-        delta="Rata-rata per transaksi",
+        delta="Rata-rata pendapatan per faktur",
         delta_color="off",
+        delta_arrow="off",
         icon=":material/shopping_bag:",
         border=True,
         chart_data=aov_spark,
         chart_type="line",
-        help="Total pendapatan dibagi jumlah faktur (Average Order Value).",
+        help=(
+            "Total pendapatan dibagi jumlah faktur (Average Order Value). "
+            "Sparkline menampilkan tren bulan kalender penuh (Jan 2021 – Feb 2023)."
+        ),
     )
 with r2c2:
     st.metric(
         label=f"Omzet Harian ({kpis['active_days']} Hari)",
         value=ui.format_currency(kpis["avg_daily_revenue"], currency, idr_rate),
-        delta=f"{kpis['dense_daily_rows']:,} baris dense ({kpis['zero_filled_rows']} nol)",
+        delta="Rata-rata omzet per hari operasi",
         delta_color="off",
+        delta_arrow="off",
         icon=":material/calendar_today:",
         border=True,
         chart_data=daily_spark,
         chart_type="area",
-        help="Dihitung di atas kalender kontinu 797 hari (2021-01-01 s.d. 2023-03-08).",
+        help=(
+            f"Dihitung di atas kalender kontinu 797 hari (2021-01-01 s.d. 2023-03-08) "
+            f"dengan {kpis['dense_daily_rows']:,} baris dense ({kpis['zero_filled_rows']} baris bernilai 0). "
+            "Sparkline menampilkan tren bulan kalender penuh (Jan 2021 – Feb 2023)."
+        ),
     )
 with r2c3:
     valid_pct = 100.0 * kpis["valid_ads_users"] / max(kpis["total_ads_users"], 1)
     st.metric(
         label="Audiens Iklan (SINTETIS)",
         value=f"{ui.format_int(kpis['total_ads_users'])} User",
-        delta=f"{kpis['valid_ads_users']:,} VALID ({valid_pct:.1f}%) · {kpis['anomaly_ads_users']:,} Anomali",
+        delta=f"{kpis['valid_ads_users']:,} Valid ({valid_pct:.1f}%) · {kpis['anomaly_ads_users']:,} Anomali",
         delta_color="off",
+        delta_arrow="off",
         icon=":material/campaign:",
         border=True,
-        chart_data=ads_flag_spark,
-        chart_type="bar",
-        help="Dataset iklan bersifat simulasi; sparkline menggambarkan distribusi 4 kategori quality_flag.",
+        help="Dataset iklan bersifat simulasi (snapshot statis); baris anomali ditandai pada kolom quality_flag dan tidak dibuang.",
     )
 
 st.divider()
