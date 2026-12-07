@@ -95,8 +95,28 @@ def inject_custom_css() -> None:
 [data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] p {
     color: #F8FAFC !important;
 }
-[data-testid="stSidebar"] .stCaption p {
-    color: #CCFBF1 !important;
+[data-testid="stSidebar"] .stCaption p,
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p,
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] {
+    color: #E2E8F0 !important;
+    font-size: 0.82rem !important;
+}
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] code {
+    background-color: rgba(255, 255, 255, 0.92) !important;
+    color: #0F172A !important;
+    font-weight: 700 !important;
+    padding: 0.12rem 0.35rem !important;
+    border-radius: 4px !important;
+}
+[data-testid="stSidebar"] [data-testid="stSlider"] [data-testid="stThumbValue"],
+[data-testid="stSidebar"] [data-testid="stSlider"] [data-testid="stTickBarMin"],
+[data-testid="stSidebar"] [data-testid="stSlider"] [data-testid="stTickBarMax"] {
+    color: #FFFFFF !important;
+    font-weight: 700 !important;
+}
+[data-testid="stSidebar"] [data-testid="stSlider"] [role="slider"] {
+    background-color: #FFFFFF !important;
+    border: 2px solid #5EEAD4 !important;
 }
 [data-testid="stSidebar"] hr {
     border-color: rgba(255, 255, 255, 0.20) !important;
@@ -425,7 +445,7 @@ def render_currency_sidebar() -> tuple[str, int]:
         idr_rate = st.sidebar.slider(
             "Kurs Simulasi (IDR per 1 USD)",
             min_value=14_000,
-            max_value=17_500,
+            max_value=18_500,
             step=100,
             key="ui_idr_rate",
         )
