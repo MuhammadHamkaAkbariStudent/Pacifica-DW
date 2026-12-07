@@ -139,38 +139,32 @@ def inject_custom_css() -> None:
     opacity: 1 !important;
 }
 [data-testid="stSidebar"] [data-testid="stBaseButton-segmented_control"],
+[data-testid="stSidebar"] [data-testid="stBaseButton-segmented_controlActive"],
 [data-testid="stSidebar"] button[kind="segmented_control"],
-[data-testid="stSidebar"] [data-testid="stButtonGroup"] button[aria-pressed="false"],
-[data-testid="stSidebar"] [data-baseweb="button-group"] button[aria-pressed="false"] {
+[data-testid="stSidebar"] button[kind="segmented_controlActive"],
+[data-testid="stSidebar"] [data-testid="stButtonGroup"] button,
+[data-testid="stSidebar"] [data-baseweb="button-group"] button {
     background-color: #FFFFFF !important;
     color: #0F172A !important;
     border-color: #CBD5E1 !important;
     opacity: 1 !important;
 }
+[data-testid="stSidebar"] [data-testid="stBaseButton-segmented_controlActive"],
+[data-testid="stSidebar"] button[kind="segmented_controlActive"] {
+    background-color: #FFFFFF !important;
+    border: 2px solid #0F172A !important;
+    font-weight: 700 !important;
+}
+[data-testid="stSidebar"] [data-testid="stButtonGroup"] button [data-testid="stMarkdownContainer"] p,
+[data-testid="stSidebar"] [data-testid="stButtonGroup"] button p,
+[data-testid="stSidebar"] [data-testid="stButtonGroup"] button span,
+[data-testid="stSidebar"] [data-baseweb="button-group"] button [data-testid="stMarkdownContainer"] p,
+[data-testid="stSidebar"] [data-baseweb="button-group"] button p,
+[data-testid="stSidebar"] [data-baseweb="button-group"] button span,
 [data-testid="stSidebar"] [data-testid="stBaseButton-segmented_control"] *,
-[data-testid="stSidebar"] button[kind="segmented_control"] *,
-[data-testid="stSidebar"] [data-testid="stButtonGroup"] button[aria-pressed="false"] *,
-[data-testid="stSidebar"] [data-baseweb="button-group"] button[aria-pressed="false"] * {
+[data-testid="stSidebar"] [data-testid="stBaseButton-segmented_controlActive"] * {
     color: #0F172A !important;
     fill: #0F172A !important;
-    opacity: 1 !important;
-}
-[data-testid="stSidebar"] [data-testid="stBaseButton-segmented_controlActive"],
-[data-testid="stSidebar"] button[kind="segmented_controlActive"],
-[data-testid="stSidebar"] [data-testid="stButtonGroup"] button[aria-pressed="true"],
-[data-testid="stSidebar"] [data-baseweb="button-group"] button[aria-pressed="true"] {
-    background-color: #0F766E !important;
-    color: #FFFFFF !important;
-    border-color: #5EEAD4 !important;
-    font-weight: 700 !important;
-    opacity: 1 !important;
-}
-[data-testid="stSidebar"] [data-testid="stBaseButton-segmented_controlActive"] *,
-[data-testid="stSidebar"] button[kind="segmented_controlActive"] *,
-[data-testid="stSidebar"] [data-testid="stButtonGroup"] button[aria-pressed="true"] *,
-[data-testid="stSidebar"] [data-baseweb="button-group"] button[aria-pressed="true"] * {
-    color: #FFFFFF !important;
-    fill: #FFFFFF !important;
     opacity: 1 !important;
 }
 
