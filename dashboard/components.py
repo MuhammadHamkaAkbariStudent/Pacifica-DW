@@ -77,7 +77,10 @@ def inject_custom_css() -> None:
     white-space: nowrap;
 }
 [data-testid="stSidebarCollapseButton"] button,
-[data-testid="stSidebarCollapseButton"] svg {
+[data-testid="stSidebarCollapseButton"] button *,
+[data-testid="stSidebarHeader"] button,
+[data-testid="stSidebarHeader"] button *,
+[data-testid="stSidebar"] [data-testid="stTooltipIcon"] svg {
     color: #FFFFFF !important;
     fill: #FFFFFF !important;
 }
@@ -86,8 +89,7 @@ def inject_custom_css() -> None:
 [data-testid="stSidebar"] h3,
 [data-testid="stSidebar"] h4,
 [data-testid="stSidebar"] h5,
-[data-testid="stSidebar"] p,
-[data-testid="stSidebar"] label,
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
 [data-testid="stSidebar"] [data-testid="stWidgetLabel"] p,
 [data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] span,
 [data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] p {
@@ -122,23 +124,28 @@ def inject_custom_css() -> None:
 [data-testid="stSidebar"] .stDateInput input {
     color: #0F172A !important;
 }
-[data-testid="stSidebar"] button[kind="secondary"] {
-    background-color: rgba(255, 255, 255, 0.94) !important;
-    color: #0F3D5E !important;
-    border: none !important;
-    font-weight: 600 !important;
-}
-[data-testid="stSidebar"] button[kind="secondary"] p,
-[data-testid="stSidebar"] button[kind="secondary"] span {
-    color: #0F3D5E !important;
-}
-[data-testid="stSidebar"] [data-baseweb="button-group"] {
-    background-color: rgba(255, 255, 255, 0.94) !important;
-    border-radius: 8px;
-}
-[data-testid="stSidebar"] [data-baseweb="button-group"] button p,
-[data-testid="stSidebar"] [data-baseweb="button-group"] button span {
+/* Seluruh tombol & segmented control di sidebar: latar putih, teks hitam kontras tinggi */
+[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"],
+[data-testid="stSidebar"] [data-testid="stBaseButton-segmented_control"],
+[data-testid="stSidebar"] [data-testid="stBaseButton-segmented_controlActive"],
+[data-testid="stSidebar"] [data-testid="stButtonGroup"] button,
+[data-testid="stSidebar"] [data-baseweb="button-group"] button {
+    background-color: #FFFFFF !important;
     color: #0F172A !important;
+    border-color: #CBD5E1 !important;
+}
+[data-testid="stSidebar"] [data-testid="stBaseButton-segmented_controlActive"] {
+    background-color: #CCFBF1 !important;
+    border-color: #14B8A6 !important;
+    font-weight: 700 !important;
+}
+[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"] *,
+[data-testid="stSidebar"] [data-testid="stBaseButton-segmented_control"] *,
+[data-testid="stSidebar"] [data-testid="stBaseButton-segmented_controlActive"] *,
+[data-testid="stSidebar"] [data-testid="stButtonGroup"] button *,
+[data-testid="stSidebar"] [data-baseweb="button-group"] button * {
+    color: #0F172A !important;
+    fill: #0F172A !important;
 }
 
 /* Panel berborder putih bersih di atas kanvas #EEF3F7 */
