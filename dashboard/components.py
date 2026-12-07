@@ -115,9 +115,13 @@ def inject_custom_css() -> None:
     color: #FFFFFF !important;
     font-weight: 700 !important;
 }
+[data-testid="stSidebar"] [data-testid="stSlider"] [data-baseweb="slider"] > div > div {
+    background: rgba(255, 255, 255, 0.45) !important;
+}
 [data-testid="stSidebar"] [data-testid="stSlider"] [role="slider"] {
     background-color: #FFFFFF !important;
-    border: 2px solid #5EEAD4 !important;
+    border: 2px solid #0F3D5E !important;
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.85) !important;
 }
 [data-testid="stSidebar"] hr {
     border-color: rgba(255, 255, 255, 0.20) !important;
