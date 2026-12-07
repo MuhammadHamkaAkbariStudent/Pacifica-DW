@@ -28,25 +28,44 @@ load_dotenv(PROJECT_ROOT / ".env")
 DASHBOARD_DB_ROLE = "role_bi_viewer"
 
 
+def _get_setting(key: str, default: str = "") -> str:
+    """Membaca konfigurasi dari st.secrets (Streamlit Cloud) dengan fallback ke .env/os.environ."""
+    try:
+        if key in st.secrets:
+            val = str(st.secrets[key]).strip()
+            if val:
+                return val
+    except Exception:
+        # Normal saat dijalankan lokal/Docker/pytest tanpa berkas .streamlit/secrets.toml
+        pass
+    return os.getenv(key, default).strip()
+
+
 def get_viewer_connection() -> psycopg2.extensions.connection:
     """Membuka koneksi read-only ke PostgreSQL khusus menggunakan role_bi_viewer."""
-    host = os.getenv("POSTGRES_HOST", "127.0.0.1").strip() or "127.0.0.1"
-    port = int(os.getenv("POSTGRES_PORT", "5432").strip() or "5432")
-    dbname = os.getenv("POSTGRES_DB", "").strip()
-    password = os.getenv("BI_VIEWER_PW", "").strip()
+    host = _get_setting("POSTGRES_HOST", "127.0.0.1") or "127.0.0.1"
+    port = int(_get_setting("POSTGRES_PORT", "5432") or "5432")
+    dbname = _get_setting("POSTGRES_DB")
+    db_user = _get_setting("POSTGRES_BI_USER", DASHBOARD_DB_ROLE) or DASHBOARD_DB_ROLE
+    password = _get_setting("BI_VIEWER_PW")
+    sslmode = _get_setting("POSTGRES_SSLMODE")
 
     if not dbname or not password:
         raise RuntimeError(
-            "Konfigurasi POSTGRES_DB atau BI_VIEWER_PW belum tersedia di berkas .env."
+            "Konfigurasi POSTGRES_DB atau BI_VIEWER_PW belum tersedia di .env maupun st.secrets."
         )
 
-    conn = psycopg2.connect(
-        host=host,
-        port=port,
-        dbname=dbname,
-        user=DASHBOARD_DB_ROLE,
-        password=password,
-    )
+    connect_kwargs: dict[str, Any] = {
+        "host": host,
+        "port": port,
+        "dbname": dbname,
+        "user": db_user,
+        "password": password,
+    }
+    if sslmode:
+        connect_kwargs["sslmode"] = sslmode
+
+    conn = psycopg2.connect(**connect_kwargs)
     conn.set_session(readonly=True, autocommit=True)
     return conn
 
