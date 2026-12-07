@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import sys
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -125,10 +126,17 @@ def test_apptest_sales_performance_filters_and_drilldown() -> None:
     assert at.metric[0].value == "$68,551,365.91"
     assert at.metric[1].value == "99,457"
 
-    # Simulasikan filter Tahun 2022 & drill-down kategori Clothing
-    at.multiselect(key="sp_years").select(2022).run()
+    # Simulasikan preset Periode Waktu = 2022 & drill-down kategori Clothing
+    at.session_state["sp_period_mode"] = "2022"
+    at.run()
     assert len(at.exception) == 0
     assert at.metric[1].value != "99,457"
+
+    # Simulasikan mode Kustom saat baru memilih 1 tanggal (tuple panjang 1) -> tidak boleh error
+    at.session_state["sp_period_mode"] = "Kustom"
+    at.session_state["sp_custom_dates"] = (date(2022, 6, 1),)
+    at.run()
+    assert len(at.exception) == 0
 
     at.session_state["sp_drill_cat"] = "Clothing"
     at.run()
@@ -137,6 +145,7 @@ def test_apptest_sales_performance_filters_and_drilldown() -> None:
     # Klik tombol Reset Semua Filter -> kembali ke angka rekonsiliasi penuh
     at.button(key="reset_sales_page").click().run()
     assert len(at.exception) == 0
+    assert at.session_state["sp_period_mode"] == "Semua"
     assert at.metric[0].value == "$68,551,365.91"
     assert at.metric[1].value == "99,457"
 

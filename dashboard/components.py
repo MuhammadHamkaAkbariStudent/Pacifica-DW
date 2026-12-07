@@ -5,6 +5,7 @@ Reset Filter, kotak insight 4-tahap berwarna lembut, serta tombol ekspor CSV.
 from __future__ import annotations
 
 import re
+from datetime import date
 from typing import Any
 
 import pandas as pd
@@ -158,6 +159,9 @@ def inject_custom_css() -> None:
     fill: #0F172A !important;
     opacity: 1 !important;
 }
+/* Base rule seluruh tombol segmented control di sidebar: latar terang #FFFFFF, teks gelap #0F172A */
+[data-testid="stSidebar"] [data-testid="stButtonGroup"] button,
+[data-testid="stSidebar"] [data-baseweb="button-group"] button,
 [data-testid="stSidebar"] [data-testid="stBaseButton-segmented_control"],
 [data-testid="stSidebar"] button[kind="segmented_control"] {
     background-color: #FFFFFF !important;
@@ -165,6 +169,12 @@ def inject_custom_css() -> None:
     border-color: #CBD5E1 !important;
     opacity: 1 !important;
 }
+[data-testid="stSidebar"] [data-testid="stButtonGroup"] button [data-testid="stMarkdownContainer"] p,
+[data-testid="stSidebar"] [data-testid="stButtonGroup"] button p,
+[data-testid="stSidebar"] [data-testid="stButtonGroup"] button span,
+[data-testid="stSidebar"] [data-baseweb="button-group"] button [data-testid="stMarkdownContainer"] p,
+[data-testid="stSidebar"] [data-baseweb="button-group"] button p,
+[data-testid="stSidebar"] [data-baseweb="button-group"] button span,
 [data-testid="stSidebar"] [data-testid="stBaseButton-segmented_control"] [data-testid="stMarkdownContainer"] p,
 [data-testid="stSidebar"] [data-testid="stBaseButton-segmented_control"] p,
 [data-testid="stSidebar"] [data-testid="stBaseButton-segmented_control"] span,
@@ -175,6 +185,11 @@ def inject_custom_css() -> None:
     fill: #0F172A !important;
     opacity: 1 !important;
 }
+/* Status aktif segmented control di sidebar: latar teal tegas #0F766E, teks putih #FFFFFF */
+[data-testid="stSidebar"] [data-testid="stButtonGroup"] button[aria-pressed="true"],
+[data-testid="stSidebar"] [data-testid="stButtonGroup"] button[aria-checked="true"],
+[data-testid="stSidebar"] [data-baseweb="button-group"] button[aria-pressed="true"],
+[data-testid="stSidebar"] [data-baseweb="button-group"] button[aria-checked="true"],
 [data-testid="stSidebar"] [data-testid="stBaseButton-segmented_controlActive"],
 [data-testid="stSidebar"] button[kind="segmented_controlActive"] {
     background-color: #0F766E !important;
@@ -183,6 +198,18 @@ def inject_custom_css() -> None:
     font-weight: 700 !important;
     opacity: 1 !important;
 }
+[data-testid="stSidebar"] [data-testid="stButtonGroup"] button[aria-pressed="true"] [data-testid="stMarkdownContainer"] p,
+[data-testid="stSidebar"] [data-testid="stButtonGroup"] button[aria-pressed="true"] p,
+[data-testid="stSidebar"] [data-testid="stButtonGroup"] button[aria-pressed="true"] span,
+[data-testid="stSidebar"] [data-testid="stButtonGroup"] button[aria-checked="true"] [data-testid="stMarkdownContainer"] p,
+[data-testid="stSidebar"] [data-testid="stButtonGroup"] button[aria-checked="true"] p,
+[data-testid="stSidebar"] [data-testid="stButtonGroup"] button[aria-checked="true"] span,
+[data-testid="stSidebar"] [data-baseweb="button-group"] button[aria-pressed="true"] [data-testid="stMarkdownContainer"] p,
+[data-testid="stSidebar"] [data-baseweb="button-group"] button[aria-pressed="true"] p,
+[data-testid="stSidebar"] [data-baseweb="button-group"] button[aria-pressed="true"] span,
+[data-testid="stSidebar"] [data-baseweb="button-group"] button[aria-checked="true"] [data-testid="stMarkdownContainer"] p,
+[data-testid="stSidebar"] [data-baseweb="button-group"] button[aria-checked="true"] p,
+[data-testid="stSidebar"] [data-baseweb="button-group"] button[aria-checked="true"] span,
 [data-testid="stSidebar"] [data-testid="stBaseButton-segmented_controlActive"] [data-testid="stMarkdownContainer"] p,
 [data-testid="stSidebar"] [data-testid="stBaseButton-segmented_controlActive"] p,
 [data-testid="stSidebar"] [data-testid="stBaseButton-segmented_controlActive"] span,
@@ -462,6 +489,52 @@ def render_currency_sidebar() -> tuple[str, int]:
 
     currency_code = "IDR" if currency_choice == "IDR (Rp)" else "USD"
     return currency_code, idr_rate
+
+
+def render_time_period_sidebar(
+    min_dt: date,
+    max_dt: date,
+    prefix: str,
+) -> tuple[date, date]:
+    """Kontrol Periode Waktu terpadu (Semua / 2021 / 2022 / 2023 / Kustom) di sidebar."""
+    mode_key = f"{prefix}_period_mode"
+    custom_key = f"{prefix}_custom_dates"
+
+    if mode_key not in st.session_state:
+        st.session_state[mode_key] = "Semua"
+    if custom_key not in st.session_state:
+        st.session_state[custom_key] = (min_dt, max_dt)
+
+    period_mode = st.sidebar.segmented_control(
+        "Periode Waktu",
+        options=["Semua", "2021", "2022", "2023", "Kustom"],
+        key=mode_key,
+    ) or "Semua"
+
+    preset_ranges = {
+        "Semua": (min_dt, max_dt),
+        "2021": (date(2021, 1, 1), date(2021, 12, 31)),
+        "2022": (date(2022, 1, 1), date(2022, 12, 31)),
+        "2023": (date(2023, 1, 1), max_dt),
+    }
+
+    if period_mode in preset_ranges:
+        start_dt, end_dt = preset_ranges[period_mode]
+        st.sidebar.caption(f"Aktif: `{start_dt.isoformat()}` s.d. `{end_dt.isoformat()}`")
+        return start_dt, end_dt
+
+    date_input_val = st.sidebar.date_input(
+        "Rentang Tanggal Kustom",
+        min_value=min_dt,
+        max_value=max_dt,
+        key=custom_key,
+    )
+    if isinstance(date_input_val, (tuple, list)):
+        start_dt = date_input_val[0] if len(date_input_val) >= 1 else min_dt
+        end_dt = date_input_val[1] if len(date_input_val) >= 2 else start_dt
+    else:
+        start_dt = end_dt = date_input_val
+    return start_dt, end_dt
 
 
 def render_reset_filters_button(defaults: dict[str, Any], button_key: str = "btn_reset_filters") -> None:

@@ -35,8 +35,8 @@ max_dt: date = opts["max_date"]
 SALES_DEFAULTS = {
     "ui_currency": "USD ($)",
     "ui_idr_rate": ui.DEFAULT_IDR_RATE,
-    "sp_date_range": (min_dt, max_dt),
-    "sp_years": [],
+    "sp_period_mode": "Semua",
+    "sp_custom_dates": (min_dt, max_dt),
     "sp_categories": [],
     "sp_genders": [],
     "sp_age_groups": [],
@@ -54,26 +54,8 @@ st.sidebar.divider()
 st.sidebar.markdown("##### :material/filter_alt: Filter Penjualan Ritel")
 ui.render_reset_filters_button(SALES_DEFAULTS, button_key="reset_sales_page")
 
-date_input_val = st.sidebar.date_input(
-    "Rentang Tanggal Transaksi",
-    min_value=min_dt,
-    max_value=max_dt,
-    key="sp_date_range",
-)
-if isinstance(date_input_val, (tuple, list)):
-    start_dt = date_input_val[0] if len(date_input_val) >= 1 else min_dt
-    end_dt = date_input_val[1] if len(date_input_val) >= 2 else start_dt
-else:
-    start_dt = end_dt = date_input_val
-
-sel_years = tuple(
-    st.sidebar.multiselect(
-        "Tahun (kosong = semua)",
-        options=opts["years"],
-        key="sp_years",
-        placeholder="Semua (pilih untuk filter)",
-    )
-)
+start_dt, end_dt = ui.render_time_period_sidebar(min_dt, max_dt, prefix="sp")
+sel_years: tuple[int, ...] = ()
 sel_cats = tuple(
     st.sidebar.multiselect(
         "Kategori Produk (kosong = semua)",
