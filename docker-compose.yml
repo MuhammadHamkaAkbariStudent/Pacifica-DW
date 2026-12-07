@@ -1,4 +1,36 @@
+x-airflow-common: &airflow-common
+  build:
+    context: .
+    dockerfile: docker/Dockerfile.etl
+  image: pacifica-dw-airflow:2.10.5
+  environment: &airflow-common-env
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${AIRFLOW_DB_PASSWORD}@airflow-postgres:5432/airflow_meta
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__WEBSERVER__EXPOSE_CONFIG: "false"
+    PYTHONPATH: /opt/airflow
+    # Override koneksi Data Warehouse di jaringan internal Docker
+    POSTGRES_HOST: postgres
+    POSTGRES_PORT: "5432"
+    POSTGRES_DB: ${POSTGRES_DB}
+    ETL_PIPELINE_PW: ${ETL_PIPELINE_PW}
+    BI_VIEWER_PW: ${BI_VIEWER_PW}
+    DATA_ANALYST_PW: ${DATA_ANALYST_PW}
+  volumes:
+    - ./airflow/dags:/opt/airflow/dags
+    - ./etl:/opt/airflow/etl:ro
+    - ./data:/opt/airflow/data:ro
+    - ./sql:/opt/airflow/sql:ro
+    - airflow_logs:/opt/airflow/logs
+  depends_on: &airflow-common-depends-on
+    postgres:
+      condition: service_healthy
+    airflow-postgres:
+      condition: service_healthy
+
 services:
+  # 1. Database Utama Data Warehouse (PostgreSQL 18 — volume pacifica_dw_pgdata dipertahankan)
   postgres:
     image: postgres:18
     container_name: pacifica_postgres
@@ -20,6 +52,117 @@ services:
       retries: 10
       start_period: 5s
 
+  # 2. Database Metadata Terpisah Khusus Apache Airflow (PostgreSQL 16, internal network saja)
+  airflow-postgres:
+    image: postgres:16
+    container_name: pacifica_airflow_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: ${AIRFLOW_DB_PASSWORD}
+      POSTGRES_DB: airflow_meta
+    volumes:
+      - airflow_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airflow -d airflow_meta"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  # 3. Inisialisasi Migrasi Skema & Admin User Airflow
+  airflow-init:
+    <<: *airflow-common
+    container_name: pacifica_airflow_init
+    restart: "no"
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - |
+        airflow db migrate &&
+        airflow users create \
+          --username "$${AIRFLOW_ADMIN_USER:-pacifica_admin}" \
+          --password "$${AIRFLOW_ADMIN_PASSWORD}" \
+          --firstname Pacifica \
+          --lastname Admin \
+          --role Admin \
+          --email admin@pacifica.local || true
+    environment:
+      <<: *airflow-common-env
+      AIRFLOW_ADMIN_USER: ${AIRFLOW_ADMIN_USER:-pacifica_admin}
+      AIRFLOW_ADMIN_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD}
+
+  # 4. Airflow Webserver (UI pada 127.0.0.1:8080)
+  airflow-webserver:
+    <<: *airflow-common
+    container_name: pacifica_airflow_webserver
+    restart: unless-stopped
+    command: webserver
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      <<: *airflow-common-depends-on
+      airflow-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 20s
+
+  # 5. Airflow Scheduler (LocalExecutor)
+  airflow-scheduler:
+    <<: *airflow-common
+    container_name: pacifica_airflow_scheduler
+    restart: unless-stopped
+    command: scheduler
+    depends_on:
+      <<: *airflow-common-depends-on
+      airflow-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "airflow jobs check --job-type SchedulerJob --hostname \"$${HOSTNAME}\""]
+      interval: 20s
+      timeout: 10s
+      retries: 10
+      start_period: 20s
+
+  # 6. Dashboard Analitik Streamlit + Plotly (role_bi_viewer -> schema mart, 127.0.0.1:8501)
+  dashboard:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.dashboard
+    image: pacifica-dw-dashboard:latest
+    container_name: pacifica_dashboard
+    restart: unless-stopped
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB}
+      BI_VIEWER_PW: ${BI_VIEWER_PW}
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health')",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
 volumes:
   pgdata:
     name: pacifica_dw_pgdata
+  airflow_pgdata:
+    name: pacifica_airflow_pgdata
+  airflow_logs:
+    name: pacifica_airflow_logs

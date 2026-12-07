@@ -91,15 +91,17 @@ def fetch_or_load_holidays(
             combined.extend(year_data)
 
         validate_holiday_payload(combined, expected_years=years)
-        cache_path.parent.mkdir(parents=True, exist_ok=True)
-        cache_path.write_text(
-            json.dumps(combined, indent=2, ensure_ascii=False),
-            encoding="utf-8",
-        )
+        try:
+            cache_path.parent.mkdir(parents=True, exist_ok=True)
+            cache_path.write_text(
+                json.dumps(combined, indent=2, ensure_ascii=False),
+                encoding="utf-8",
+            )
+        except OSError as cache_err:
+            logger.warning("Melewati penulisan cache %s (mount read-only): %s", cache_path.name, cache_err)
         logger.info(
-            "Berhasil mengambil %d entri hari libur dari Nager.Date API v3 dan memperbarui cache %s",
+            "Berhasil mengambil %d entri hari libur dari Nager.Date API v3",
             len(combined),
-            cache_path.name,
         )
         return combined, "nager_api_v3"
     except Exception as api_exc:

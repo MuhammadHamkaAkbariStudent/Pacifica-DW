@@ -144,22 +144,22 @@ def test_mart_views_reconcile_via_bi_viewer() -> None:
 
 
 def test_audit_run_log_recorded_success() -> None:
-    """Memastikan eksekusi pipeline tercatat lengkap dengan status SUCCESS pada audit.etl_run_log."""
+    """Memastikan eksekusi pipeline terbaru (standalone_etl atau Airflow dw_initial_load) tercatat SUCCESS."""
     conn = get_connection("role_etl_pipeline")
     try:
         with conn.cursor() as cur:
             cur.execute(
                 """
-                SELECT run_id
+                SELECT run_id, dag_id
                 FROM audit.etl_run_log
-                GROUP BY run_id
+                GROUP BY run_id, dag_id
                 ORDER BY MAX(started_at) DESC
                 LIMIT 1;
                 """
             )
             row = cur.fetchone()
             assert row is not None
-            latest_run_id = row[0]
+            latest_run_id, latest_dag_id = row
 
             cur.execute(
                 """
@@ -171,13 +171,29 @@ def test_audit_run_log_recorded_success() -> None:
                 (latest_run_id,),
             )
             tasks = cur.fetchall()
-            assert tasks == [
-                ("extract_all", "SUCCESS"),
-                ("transform_and_validate", "SUCCESS"),
-                ("load_dimensions", "SUCCESS"),
-                ("load_facts", "SUCCESS"),
-                ("reconcile_dw", "SUCCESS"),
-                ("verify_marts", "SUCCESS"),
-            ]
+            assert all(status == "SUCCESS" for _, status in tasks), f"Ada task gagal: {tasks}"
+
+            task_names = {t for t, _ in tasks}
+            if latest_dag_id == "dw_initial_load":
+                assert task_names == {
+                    "extract_sales_excel",
+                    "extract_customer_excel",
+                    "extract_ads_csv",
+                    "extract_public_holidays",
+                    "transform_and_validate",
+                    "load_dimensions",
+                    "load_facts",
+                    "reconcile_dw",
+                    "verify_marts",
+                }
+            else:
+                assert [t for t, _ in tasks] == [
+                    "extract_all",
+                    "transform_and_validate",
+                    "load_dimensions",
+                    "load_facts",
+                    "reconcile_dw",
+                    "verify_marts",
+                ]
     finally:
         conn.close()

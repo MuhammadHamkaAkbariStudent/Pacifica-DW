@@ -1,0 +1,33 @@
+flowchart LR
+    subgraph Sources["1. Sumber Data"]
+        S1["sales_data.xlsx<br/>(99.457 baris · Adaptasi)"]
+        S2["customer_data.xlsx<br/>(99.457 baris · 119 age NULL)"]
+        S3["ecommerce_digital_ads_clean.csv<br/>(10.000 baris · SINTETIS)"]
+        S4["Nager.Date Holiday API v3<br/>+ Fallback JSON Cache (2021-2023)"]
+    end
+
+    subgraph Orchestration["Orkestrasi & Eksekusi"]
+        AF["Apache Airflow 2.10 (LocalExecutor)<br/>DAG: dw_initial_load (schedule=None)"]
+        PY["Python 3.12 ETL Pipeline<br/>25 Aturan (CL / VL / EN / FM)"]
+    end
+
+    subgraph PG["PostgreSQL 18 (dw_project)"]
+        RAW["schema raw<br/>4 Tabel Staging (TEXT)"]
+        CLEAN["schema clean<br/>clean_sales, clean_ads,<br/>clean_holidays, rejected_records"]
+        DW["schema dw<br/>Kimball Galaxy Schema<br/>6 Dimensi + 3 Fakta"]
+        MART["schema mart<br/>4 SQL Views Analitis<br/>(owner: role_dba)"]
+        AUDIT["schema audit<br/>etl_run_log"]
+    end
+
+    subgraph BI["Lapisan Penyajian"]
+        ST["Streamlit 1.68 + Plotly 5.24<br/>4 Halaman Interaktif<br/>(koneksi: role_bi_viewer)"]
+    end
+
+    S1 & S2 & S3 & S4 --> PY
+    AF -.->|"memicu & memantau"| PY
+    PY -->|"Extract"| RAW
+    RAW -->|"Transform & Validate"| CLEAN
+    CLEAN -->|"Load (Upsert Dim / Reload Fact)"| DW
+    DW -->|"security_invoker = false"| MART
+    PY -->|"Mencatat status & metrik"| AUDIT
+    MART -->|"SELECT only (role_bi_viewer)"| ST

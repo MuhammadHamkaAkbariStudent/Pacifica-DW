@@ -1,0 +1,63 @@
+# Instrumen Evaluasi Usability — System Usability Scale (SUS)
+
+Dokumen ini memuat panduan pelaksanaan evaluasi ketergunaan (*usability testing*) untuk **Dashboard Analitik Pacifica Retail BI** menggunakan instrumen baku **System Usability Scale (SUS)** (John Brooke, 1996) dengan target **minimal 10 responden**.
+
+---
+
+## 1. Protokol & Skenario Tugas Responden (10–15 Menit)
+
+Sebelum mengisi kuesioner 10 butir SUS, mintalah setiap responden menjalankan **5 skenario tugas singkat** pada dashboard (`http://localhost:8501`):
+
+1. **Tugas 1 — Pemeriksaan KPI Eksekutif & Mata Uang (`Ringkasan Eksekutif`):**
+   - Temukan total pendapatan ritel dan total faktur transaksi sepanjang 797 hari operasi.
+   - Ubah tampilan mata uang di sidebar dari `USD ($)` ke `IDR (Rp)`, amati perubahan angka KPI, lalu klik tombol **Reset Semua Filter**.
+2. **Tugas 2 — Eksplorasi Tren & Drill-Down Kategori (`1. Kinerja Penjualan`):**
+   - Filter transaksi khusus tahun `2022`, jalankan **Animasi Pergerakan Bulanan Kategori**, lalu lakukan *drill-down* pada kategori `Clothing` untuk melihat metode pembayaran dan kelompok usia dominannya.
+3. **Tugas 3 — Evaluasi Hari Libur & Simulasi Promo (`2. Hari Libur & Akhir Pekan`):**
+   - Bandingkan **rata-rata omzet per hari** antara `Non-Holiday` dan `National Holiday`.
+   - Gunakan slider **Mini What-If Simulator** untuk melihat estimasi tambahan omzet apabila rata-rata penjualan hari libur naik `+20%`.
+4. **Tugas 4 — Transparansi Data Iklan Sintetis & Filter Anomali (`3. Segmen Lintas Kanal`):**
+   - Identifikasi peringatan data iklan sintetis, amati jumlah baris anomali iklan, lalu ubah toggle cakupan dari **Semua Data (`10.000` user)** ke **Hanya Data Valid (`7.157` user)** dan perhatikan perubahan matriks 12 pita engagement.
+5. **Tugas 5 — Ekspor Ringkasan Data:**
+   - Unduh salah satu tabel ringkasan hasil filter ke berkas `.csv` menggunakan tombol unduh di bagian bawah halaman.
+
+---
+
+## 2. Kuesioner 10 Pernyataan Standar SUS
+
+Petunjuk bagi responden: Berikan nilai **1 sampai 5** untuk setiap pernyataan berikut berdasarkan pengalaman Anda menggunakan dashboard:
+- `1` = **Sangat Tidak Setuju** (*Strongly Disagree*)
+- `2` = **Tidak Setuju** (*Disagree*)
+- `3` = **Netral** (*Neutral*)
+- `4` = **Setuju** (*Agree*)
+- `5` = **Sangat Setuju** (*Strongly Agree*)
+
+| Kode | Arah Item | Pernyataan (Bahasa Indonesia) | Pernyataan Asli (Brooke, 1996) |
+| --- | --- | --- | --- |
+| `q1` | Positif (Ganjil) | Saya rasa saya akan sering menggunakan dashboard ini untuk memantau kinerja bisnis. | *I think that I would like to use this system frequently.* |
+| `q2` | Negatif (Genap) | Saya merasa dashboard ini terlalu rumit padahal seharusnya bisa lebih sederhana. | *I found the system unnecessarily complex.* |
+| `q3` | Positif (Ganjil) | Saya merasa dashboard ini mudah digunakan. | *I thought the system was easy to use.* |
+| `q4` | Negatif (Genap) | Saya rasa saya membutuhkan bantuan staf teknis untuk dapat menggunakan dashboard ini. | *I think that I would need the support of a technical person to be able to use this system.* |
+| `q5` | Positif (Ganjil) | Saya menemukan berbagai fitur (filter, grafik, drill-down, simulator) pada dashboard ini terintegrasi dengan baik. | *I found the various functions in this system were well integrated.* |
+| `q6` | Negatif (Genap) | Saya merasa terlalu banyak ketidakkonsistenan tampilan atau interaksi di dalam dashboard ini. | *I thought there was too much inconsistency in this system.* |
+| `q7` | Positif (Ganjil) | Saya membayangkan kebanyakan orang akan dapat belajar menggunakan dashboard ini dengan sangat cepat. | *I would imagine that most people would learn to use this system very quickly.* |
+| `q8` | Negatif (Genap) | Saya merasa dashboard ini sangat kaku atau merepotkan ketika digunakan. | *I found the system very cumbersome to use.* |
+| `q9` | Positif (Ganjil) | Saya merasa sangat percaya diri saat menavigasi dan membaca informasi di dashboard ini. | *I felt very confident using the system.* |
+| `q10` | Negatif (Genap) | Saya perlu mempelajari banyak hal terlebih dahulu sebelum dapat mulai menggunakan dashboard ini. | *I needed to learn a lot of things before I could get going with this system.* |
+
+---
+
+## 3. Metode Perhitungan & Interpretasi Skor
+
+1. Salin `evaluation/sus_responses_template.csv` menjadi `evaluation/sus_responses.csv` dan masukkan jawaban asli responden anonim (`R01`, `R02`, ..., `R10+`) beserta kategori peran (`Manajer Ritel`, `Analis Data`, `Staf Operasional`, dll.).
+2. Rumus perhitungan resmi SUS per responden:
+   - Pernyataan ganjil (`q1, q3, q5, q7, q9`): $\text{kontribusi}_i = x_i - 1$
+   - Pernyataan genap (`q2, q4, q6, q8, q10`): $\text{kontribusi}_i = 5 - x_i$
+   - $\text{Skor SUS} = 2{,}5 \times \sum_{i=1}^{10} \text{kontribusi}_i$ (rentang `0` s.d. `100`).
+3. Jalankan skrip kalkulasi otomatis:
+   ```bash
+   python evaluation/compute_sus.py --input evaluation/sus_responses.csv --output-md evaluation/sus_report.md
+   ```
+4. Acuan interpretasi rata-rata skor SUS (Bangor et al., 2009; Sauro & Lewis, 2016):
+   - **Acceptability:** `< 50.0` (*Not Acceptable*), `50.0 – 67.9` (*Marginal*), **`>= 68.0` (*Acceptable / Di Atas Rata-rata Industri*)**.
+   - **Adjective Rating:** `< 25.0` (*Worst Imaginable*), `25.0 – 51.6` (*Poor*), `51.7 – 71.0` (*OK*), `71.1 – 80.7` (*Good*), `80.8 – 84.0` (*Excellent*), `> 84.0` (*Best Imaginable*).
