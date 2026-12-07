@@ -66,16 +66,36 @@ else:
     start_dt = end_dt = date_input_val
 
 sel_years = tuple(
-    st.sidebar.multiselect("Tahun (kosong = semua)", options=opts["years"], key="hs_years")
+    st.sidebar.multiselect(
+        "Tahun (kosong = semua)",
+        options=opts["years"],
+        key="hs_years",
+        placeholder="Semua (pilih untuk filter)",
+    )
 )
 sel_cats = tuple(
-    st.sidebar.multiselect("Kategori Produk (kosong = semua)", options=opts["categories"], key="hs_categories")
+    st.sidebar.multiselect(
+        "Kategori Produk (kosong = semua)",
+        options=opts["categories"],
+        key="hs_categories",
+        placeholder="Semua (pilih untuk filter)",
+    )
 )
 sel_statuses = tuple(
-    st.sidebar.multiselect("Status Hari Libur", options=opts["holiday_statuses"], key="hs_statuses")
+    st.sidebar.multiselect(
+        "Status Hari Libur",
+        options=opts["holiday_statuses"],
+        key="hs_statuses",
+        placeholder="Semua (pilih untuk filter)",
+    )
 )
 sel_day_cats = tuple(
-    st.sidebar.multiselect("Tipe Hari (Weekday / Weekend)", options=opts["day_categories"], key="hs_day_cats")
+    st.sidebar.multiselect(
+        "Tipe Hari (Weekday / Weekend)",
+        options=opts["day_categories"],
+        key="hs_day_cats",
+        placeholder="Semua (pilih untuk filter)",
+    )
 )
 
 st.sidebar.caption(
@@ -146,6 +166,7 @@ with r1c1:
         f"{total_days:,} Hari",
         delta=f"{hol_days_cnt} hari libur / observance",
         delta_color="off",
+        delta_arrow="off",
         icon=":material/calendar_month:",
         border=True,
     )
@@ -155,6 +176,7 @@ with r1c2:
         ui.format_currency(overall_daily_rev, currency, idr_rate),
         delta=f"Total: {ui.format_currency(total_rev, currency, idr_rate, compact=True)}",
         delta_color="off",
+        delta_arrow="off",
         icon=":material/payments:",
         border=True,
     )
@@ -164,6 +186,7 @@ with r1c3:
         f"{overall_daily_inv:,.1f}",
         delta=f"Total: {total_inv:,} faktur",
         delta_color="off",
+        delta_arrow="off",
         icon=":material/receipt_long:",
         border=True,
     )
@@ -175,18 +198,20 @@ with r2c1:
         ui.format_currency(hol_avg, currency, idr_rate) if hol_days_cnt > 0 else "N/A",
         delta=f"{hol_diff_pct:+.2f}% vs Non-Holiday" if hol_days_cnt > 0 else "Filter tanpa hari libur",
         delta_color="normal" if hol_days_cnt > 0 else "off",
+        delta_arrow="auto" if hol_days_cnt > 0 else "off",
         icon=":material/celebration:",
         border=True,
     )
 with r2c2:
     st.metric(
-        "Baris Harian Bernilai 0 (Zero-Filled)",
+        "Hari/Kategori Tanpa Transaksi",
         f"{len(zero_rows_df)} Baris",
-        delta="Menjaga akurasi penyebut rata-rata",
+        delta="Tetap dihitung untuk akurasi rata-rata",
         delta_color="off",
+        delta_arrow="off",
         icon=":material/grid_view:",
         border=True,
-        help="Kombinasi tanggal x kategori tanpa transaksi tetap disimpan bernilai 0 agar rata-rata harian akurat.",
+        help="Tabel fakta harian menggunakan pola zero-filled dense table (797 tanggal × 8 kategori = 6,376 baris); kombinasi tanpa transaksi tetap disimpan bernilai 0 agar penyebut rata-rata harian akurat.",
     )
 
 # Visual 1: Rata-rata Penjualan & Faktur per Hari (judul di luar canvas Plotly)
@@ -240,17 +265,22 @@ with col_right:
         mat_plot["display_avg_rev"] = mat_plot["avg_revenue_per_day"].apply(
             lambda v: ui.convert_currency_value(v, currency, idr_rate)
         )
+        mat_plot["label_text"] = mat_plot["avg_revenue_per_day"].apply(
+            lambda v: ui.format_currency(v, currency, idr_rate, compact=True)
+        )
         fig_mat = px.bar(
             mat_plot,
             x="holiday_status",
             y="display_avg_rev",
             color="day_category",
             barmode="group",
+            text="label_text",
             color_discrete_map={"Weekday": ui.PALETTE["navy"], "Weekend": ui.PALETTE["amber"]},
             hover_data={
                 "calendar_days": True,
                 "avg_invoices_per_day": True,
                 "display_avg_rev": ":,.2f",
+                "label_text": False,
             },
             labels={
                 "holiday_status": "Status Hari Libur",
@@ -261,7 +291,6 @@ with col_right:
             },
         )
         fig_mat.update_traces(
-            texttemplate="%{y:.2s}",
             textposition="outside",
             textangle=0,
             cliponaxis=False,
@@ -424,6 +453,7 @@ def render_holiday_what_if_simulator(matrix_df: pd.DataFrame) -> None:
                 "Estimasi Tambahan Omzet",
                 ui.format_currency(total_added_rev, currency, idr_rate),
                 delta=f"+{total_lift_pct:.2f}% dari baseline",
+                delta_arrow="off",
                 icon=":material/trending_up:",
                 border=True,
             )
@@ -433,6 +463,7 @@ def render_holiday_what_if_simulator(matrix_df: pd.DataFrame) -> None:
                 ui.format_currency(added_hol_rev, currency, idr_rate),
                 delta=f"+{hol_uplift_pct}% × {int(matrix_df.loc[is_hol_mask, 'calendar_days'].sum())} hari libur",
                 delta_color="off",
+                delta_arrow="off",
                 icon=":material/celebration:",
                 border=True,
             )
@@ -442,6 +473,7 @@ def render_holiday_what_if_simulator(matrix_df: pd.DataFrame) -> None:
                 ui.format_currency(projected_total, currency, idr_rate),
                 delta=f"Baseline: {ui.format_currency(base_total, currency, idr_rate, compact=True)}",
                 delta_color="off",
+                delta_arrow="off",
                 icon=":material/account_balance_wallet:",
                 border=True,
             )

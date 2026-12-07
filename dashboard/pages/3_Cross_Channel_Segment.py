@@ -26,8 +26,8 @@ st.set_page_config(
 ui.inject_custom_css()
 ui.render_sidebar_navigation()
 
-MODE_ALL_ADS = "Semua Data Termasuk Anomali (10.000 user)"
-MODE_VALID_ONLY = "Hanya Data Valid (7.157 user)"
+MODE_ALL_ADS = "Semua Data Termasuk Anomali (10,000 user)"
+MODE_VALID_ONLY = "Hanya Data Valid (7,157 user)"
 
 opts = db.fetch_filter_options()
 
@@ -50,10 +50,20 @@ st.sidebar.markdown("##### :material/filter_alt: Filter Segmen Demografi")
 ui.render_reset_filters_button(CROSS_DEFAULTS, button_key="reset_cross_channel_page")
 
 sel_genders = tuple(
-    st.sidebar.multiselect("Gender Segmen", options=opts["genders"], key="cc_genders")
+    st.sidebar.multiselect(
+        "Gender Segmen",
+        options=opts["genders"],
+        key="cc_genders",
+        placeholder="Semua (pilih untuk filter)",
+    )
 )
 sel_ages = tuple(
-    st.sidebar.multiselect("Kelompok Usia Segmen", options=opts["age_groups"], key="cc_age_groups")
+    st.sidebar.multiselect(
+        "Kelompok Usia Segmen",
+        options=opts["age_groups"],
+        key="cc_age_groups",
+        placeholder="Semua (pilih untuk filter)",
+    )
 )
 
 ui.render_page_header(
@@ -70,25 +80,26 @@ ui.render_synthetic_ads_disclaimer()
 
 # Toggle Utama Kualitas Data Iklan di baris penuh agar label 100% utuh (tidak terpotong)
 with st.container(border=True):
-    st.markdown("##### :material/fact_check: Kontrol Cakupan Kualitas Data Iklan (`quality_flag`)")
+    st.markdown("##### :material/fact_check: Kontrol Cakupan Data Iklan")
     ads_mode = st.segmented_control(
         "Pilih Mode Cakupan Baris Iklan:",
         options=[MODE_ALL_ADS, MODE_VALID_ONLY],
         key="cc_ads_mode",
         label_visibility="collapsed",
+        help="Mengatur penyertaan atau pengecualian baris anomali berdasarkan kolom audit quality_flag.",
     ) or MODE_ALL_ADS
 
     exclude_anomalies = ads_mode == MODE_VALID_ONLY
     if exclude_anomalies:
         st.success(
-            "**Mode Aktif: Hanya Baris VALID (`7.157` user).** Sebanyak `2.843` baris anomali iklan "
-            "(`quality_flag <> 'VALID'`) dikecualikan dari perhitungan porsi audiens, rata-rata tayangan/klik/konversi, dan matriks engagement.",
+            "**Mode Aktif: Hanya Baris VALID (`7,157` user).** Sebanyak `2,843` baris anomali iklan "
+            "dikecualikan dari perhitungan porsi audiens, rata-rata tayangan/klik/konversi, dan matriks engagement.",
             icon=":material/verified:",
         )
     else:
         st.info(
-            "**Mode Aktif: Semua Baris Rekonsiliasi (`10.000` user).** Mencakup `7.157` baris `VALID` dan "
-            "`2.843` baris berpenanda anomali (`quality_flag`). Klik opsi kedua di atas untuk mengecualikan anomali.",
+            "**Mode Aktif: Semua Baris Rekonsiliasi (`10,000` user).** Mencakup `7,157` baris `VALID` dan "
+            "`2,843` baris berpenanda anomali. Klik opsi kedua di atas untuk mengecualikan anomali.",
             icon=":material/info:",
         )
 
@@ -149,6 +160,7 @@ with k1:
         ui.format_currency(total_filt_sales, currency, idr_rate),
         delta=f"{len(seg_work)} segmen demografi aktif",
         delta_color="off",
+        delta_arrow="off",
         icon=":material/payments:",
         border=True,
     )
@@ -158,6 +170,7 @@ with k2:
         ui.format_int(total_filt_inv),
         delta="Basis transaksi kasir mal",
         delta_color="off",
+        delta_arrow="off",
         icon=":material/receipt_long:",
         border=True,
     )
@@ -167,6 +180,7 @@ with k3:
         f"{ui.format_int(total_filt_ads_active)} User",
         delta="Hanya baris VALID" if exclude_anomalies else "Semua baris (termasuk anomali)",
         delta_color="off",
+        delta_arrow="off",
         icon=":material/groups:",
         border=True,
     )
@@ -179,6 +193,7 @@ with k4:
         f"{ui.format_int(total_filt_anomalies)} User",
         delta=f"{anom_pct:.2f}% ({'Dikecualikan' if exclude_anomalies else 'Disertakan'})",
         delta_color="off",
+        delta_arrow="off",
         icon=":material/warning:",
         border=True,
     )
@@ -188,6 +203,7 @@ with k5:
         f"{weighted_views:.2f} / {weighted_clicks:.2f}",
         delta="Per user per hari (simulasi)",
         delta_color="off",
+        delta_arrow="off",
         icon=":material/visibility:",
         border=True,
     )
@@ -195,11 +211,12 @@ with k6:
     st.metric(
         "Rata-rata Konversi Iklan",
         f"{weighted_conv:.2f}%",
-        delta="Metrik non-aditif (AVG)",
+        delta="Rata-rata tingkat konversi",
         delta_color="off",
+        delta_arrow="off",
         icon=":material/percent:",
         border=True,
-        help="purchase_conversion_rate bersifat non-aditif; hanya disajikan sebagai rata-rata, tidak pernah dijumlahkan.",
+        help="Metrik purchase_conversion_rate bersifat non-aditif (AVG), hanya disajikan sebagai rata-rata tertimbang dan tidak pernah dijumlahkan.",
     )
 
 both_df = seg_work[seg_work["coverage_scope"] == "Sales and Ads"].copy()
@@ -207,7 +224,11 @@ sales_only_df = seg_work[seg_work["coverage_scope"] == "Sales only"].copy()
 ads_only_df = seg_work[seg_work["coverage_scope"] == "Ads only"].copy()
 
 # Visual 1: Perbandingan Berdampingan 12 Segmen Bersama (Sales and Ads)
-st.markdown("### :material/compare_arrows: Perbandingan 12 Segmen Bersama (`coverage_scope = 'Sales and Ads'`)")
+st.markdown("### :material/compare_arrows: Perbandingan 12 Segmen Bersama (Penjualan & Iklan)")
+st.caption(
+    "Menampilkan 12 dari 16 segmen demografi ritel yang beririsan langsung dengan data audiens iklan "
+    "(4 segmen lainnya—usia Unknown dan 70+—ditampilkan terpisah di bawah)."
+)
 c_share, c_metric = st.columns([1.3, 1.0], gap="large")
 
 with c_share:

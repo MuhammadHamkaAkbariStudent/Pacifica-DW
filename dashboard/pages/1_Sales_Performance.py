@@ -67,19 +67,44 @@ else:
     start_dt = end_dt = date_input_val
 
 sel_years = tuple(
-    st.sidebar.multiselect("Tahun (kosong = semua)", options=opts["years"], key="sp_years")
+    st.sidebar.multiselect(
+        "Tahun (kosong = semua)",
+        options=opts["years"],
+        key="sp_years",
+        placeholder="Semua (pilih untuk filter)",
+    )
 )
 sel_cats = tuple(
-    st.sidebar.multiselect("Kategori Produk (kosong = semua)", options=opts["categories"], key="sp_categories")
+    st.sidebar.multiselect(
+        "Kategori Produk (kosong = semua)",
+        options=opts["categories"],
+        key="sp_categories",
+        placeholder="Semua (pilih untuk filter)",
+    )
 )
 sel_genders = tuple(
-    st.sidebar.multiselect("Gender Pelanggan", options=opts["genders"], key="sp_genders")
+    st.sidebar.multiselect(
+        "Gender Pelanggan",
+        options=opts["genders"],
+        key="sp_genders",
+        placeholder="Semua (pilih untuk filter)",
+    )
 )
 sel_ages = tuple(
-    st.sidebar.multiselect("Kelompok Usia", options=opts["age_groups"], key="sp_age_groups")
+    st.sidebar.multiselect(
+        "Kelompok Usia",
+        options=opts["age_groups"],
+        key="sp_age_groups",
+        placeholder="Semua (pilih untuk filter)",
+    )
 )
 sel_payments = tuple(
-    st.sidebar.multiselect("Metode Pembayaran", options=opts["payment_methods"], key="sp_payments")
+    st.sidebar.multiselect(
+        "Metode Pembayaran",
+        options=opts["payment_methods"],
+        key="sp_payments",
+        placeholder="Semua (pilih untuk filter)",
+    )
 )
 
 ui.render_page_header(
@@ -112,6 +137,8 @@ if filt_kpis["total_invoices"] == 0:
 rev_ratio = 100.0 * filt_kpis["total_revenue"] / max(exec_kpis["total_revenue"], 1.0)
 inv_ratio = 100.0 * filt_kpis["total_invoices"] / max(exec_kpis["total_invoices"], 1)
 
+units_per_inv = filt_kpis["total_units"] / max(filt_kpis["total_invoices"], 1)
+
 # 5 KPI ditata lega dalam 2 baris (3 + 2) agar bebas ellipsis
 r1c1, r1c2, r1c3 = st.columns(3, gap="medium")
 with r1c1:
@@ -120,6 +147,7 @@ with r1c1:
         ui.format_currency(filt_kpis["total_revenue"], currency, idr_rate),
         delta=f"{rev_ratio:.1f}% dari total Data Mart",
         delta_color="off",
+        delta_arrow="off",
         icon=":material/payments:",
         border=True,
     )
@@ -129,6 +157,7 @@ with r1c2:
         ui.format_int(filt_kpis["total_invoices"]),
         delta=f"{inv_ratio:.1f}% dari 99,457 faktur",
         delta_color="off",
+        delta_arrow="off",
         icon=":material/receipt_long:",
         border=True,
     )
@@ -136,8 +165,9 @@ with r1c3:
     st.metric(
         "Total Unit Terjual",
         ui.format_int(filt_kpis["total_units"]),
-        delta=f"{filt_kpis['distinct_days']} hari bertransaksi",
+        delta=f"~{units_per_inv:.2f} unit/faktur",
         delta_color="off",
+        delta_arrow="off",
         icon=":material/inventory_2:",
         border=True,
     )
@@ -149,6 +179,7 @@ with r2c1:
         ui.format_currency(filt_kpis["avg_order_value"], currency, idr_rate),
         delta="Nilai rata-rata per faktur",
         delta_color="off",
+        delta_arrow="off",
         icon=":material/shopping_bag:",
         border=True,
     )
@@ -158,6 +189,7 @@ with r2c2:
         ui.format_currency(filt_kpis["avg_daily_revenue"], currency, idr_rate),
         delta=f"Basis {filt_kpis['distinct_days']} hari aktif terfilter",
         delta_color="off",
+        delta_arrow="off",
         icon=":material/calendar_today:",
         border=True,
     )

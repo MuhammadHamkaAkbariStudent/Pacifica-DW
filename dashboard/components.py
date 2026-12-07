@@ -159,32 +159,38 @@ def inject_custom_css() -> None:
     opacity: 1 !important;
 }
 [data-testid="stSidebar"] [data-testid="stBaseButton-segmented_control"],
-[data-testid="stSidebar"] [data-testid="stBaseButton-segmented_controlActive"],
-[data-testid="stSidebar"] button[kind="segmented_control"],
-[data-testid="stSidebar"] button[kind="segmented_controlActive"],
-[data-testid="stSidebar"] [data-testid="stButtonGroup"] button,
-[data-testid="stSidebar"] [data-baseweb="button-group"] button {
+[data-testid="stSidebar"] button[kind="segmented_control"] {
     background-color: #FFFFFF !important;
     color: #0F172A !important;
     border-color: #CBD5E1 !important;
     opacity: 1 !important;
 }
-[data-testid="stSidebar"] [data-testid="stBaseButton-segmented_controlActive"],
-[data-testid="stSidebar"] button[kind="segmented_controlActive"] {
-    background-color: #FFFFFF !important;
-    border: 2px solid #0F172A !important;
-    font-weight: 700 !important;
-}
-[data-testid="stSidebar"] [data-testid="stButtonGroup"] button [data-testid="stMarkdownContainer"] p,
-[data-testid="stSidebar"] [data-testid="stButtonGroup"] button p,
-[data-testid="stSidebar"] [data-testid="stButtonGroup"] button span,
-[data-testid="stSidebar"] [data-baseweb="button-group"] button [data-testid="stMarkdownContainer"] p,
-[data-testid="stSidebar"] [data-baseweb="button-group"] button p,
-[data-testid="stSidebar"] [data-baseweb="button-group"] button span,
-[data-testid="stSidebar"] [data-testid="stBaseButton-segmented_control"] *,
-[data-testid="stSidebar"] [data-testid="stBaseButton-segmented_controlActive"] * {
+[data-testid="stSidebar"] [data-testid="stBaseButton-segmented_control"] [data-testid="stMarkdownContainer"] p,
+[data-testid="stSidebar"] [data-testid="stBaseButton-segmented_control"] p,
+[data-testid="stSidebar"] [data-testid="stBaseButton-segmented_control"] span,
+[data-testid="stSidebar"] button[kind="segmented_control"] [data-testid="stMarkdownContainer"] p,
+[data-testid="stSidebar"] button[kind="segmented_control"] p,
+[data-testid="stSidebar"] button[kind="segmented_control"] span {
     color: #0F172A !important;
     fill: #0F172A !important;
+    opacity: 1 !important;
+}
+[data-testid="stSidebar"] [data-testid="stBaseButton-segmented_controlActive"],
+[data-testid="stSidebar"] button[kind="segmented_controlActive"] {
+    background-color: #0F766E !important;
+    color: #FFFFFF !important;
+    border: 1.5px solid #5EEAD4 !important;
+    font-weight: 700 !important;
+    opacity: 1 !important;
+}
+[data-testid="stSidebar"] [data-testid="stBaseButton-segmented_controlActive"] [data-testid="stMarkdownContainer"] p,
+[data-testid="stSidebar"] [data-testid="stBaseButton-segmented_controlActive"] p,
+[data-testid="stSidebar"] [data-testid="stBaseButton-segmented_controlActive"] span,
+[data-testid="stSidebar"] button[kind="segmented_controlActive"] [data-testid="stMarkdownContainer"] p,
+[data-testid="stSidebar"] button[kind="segmented_controlActive"] p,
+[data-testid="stSidebar"] button[kind="segmented_controlActive"] span {
+    color: #FFFFFF !important;
+    fill: #FFFFFF !important;
     opacity: 1 !important;
 }
 
@@ -196,18 +202,21 @@ def inject_custom_css() -> None:
     box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
 }
 
-/* Kartu KPI: aksen warna lembut di tepi atas & tinggi seragam pada grid 3x2 */
+/* Kartu KPI: ringkas untuk kartu tanpa sparkline, sejajar 196px bila satu baris memiliki sparkline */
 [data-testid="stMetric"] {
     background-color: #FFFFFF;
     border: 1px solid #D5E0EA;
     border-top: 3px solid #0F766E;
     border-radius: 12px;
-    padding: 0.85rem 1rem !important;
-    min-height: 196px !important;
+    padding: 0.72rem 1rem !important;
+    min-height: 118px !important;
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+[data-testid="stHorizontalBlock"]:has([data-testid="stMetric"] svg, [data-testid="stMetric"] canvas, [data-testid="stMetric"] [data-testid="stVegaLiteChart"]) [data-testid="stMetric"] {
+    min-height: 196px !important;
 }
 [data-testid="stMetricLabel"] p {
     font-size: 0.84rem !important;
@@ -412,7 +421,7 @@ def render_synthetic_ads_disclaimer() -> None:
     html_block = (
         '<div class="synth-disclaimer">'
         "<strong>Peringatan Transparansi &amp; Metodologi Lintas Kanal:</strong><br>"
-        "1. Seluruh metrik pemasaran/iklan digital (<code>10.000</code> pengguna) bersifat "
+        "1. Seluruh metrik pemasaran/iklan digital (<code>10,000</code> pengguna) bersifat "
         "<strong>SINTETIS / SIMULASI</strong>, sedangkan lokasi mal (<code>Golden Bay Galleria</code>) "
         "adalah hasil <strong>ADAPTASI</strong>.<br>"
         "2. Tidak terdapat ID pelanggan bersama antara transaksi kasir dan iklan "

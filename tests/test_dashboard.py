@@ -171,8 +171,8 @@ def test_apptest_cross_channel_default_and_quality_toggle() -> None:
     assert at.metric[2].value == "10,000 User"
     assert at.metric[3].value == "2,843 User"
 
-    # Pindah ke mode Hanya Data Valid (7.157 user)
-    at.session_state["cc_ads_mode"] = "Hanya Data Valid (7.157 user)"
+    # Pindah ke mode Hanya Data Valid (7,157 user)
+    at.session_state["cc_ads_mode"] = "Hanya Data Valid (7,157 user)"
     at.run()
     assert len(at.exception) == 0
     assert at.metric[2].value == "7,157 User"
