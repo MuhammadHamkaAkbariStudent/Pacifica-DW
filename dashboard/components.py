@@ -96,32 +96,34 @@ def inject_custom_css() -> None:
 [data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] p {
     color: #F8FAFC !important;
 }
+[data-testid="stSidebar"] .stCaption,
 [data-testid="stSidebar"] .stCaption p,
-[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p,
-[data-testid="stSidebar"] [data-testid="stCaptionContainer"] {
-    color: #E2E8F0 !important;
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"],
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
+    color: #FFFFFF !important;
+    opacity: 1 !important;
     font-size: 0.82rem !important;
 }
 [data-testid="stSidebar"] [data-testid="stCaptionContainer"] code {
-    background-color: rgba(255, 255, 255, 0.92) !important;
+    background-color: #FFFFFF !important;
     color: #0F172A !important;
     font-weight: 700 !important;
     padding: 0.12rem 0.35rem !important;
     border-radius: 4px !important;
 }
-[data-testid="stSidebar"] [data-testid="stSlider"] [data-testid="stThumbValue"],
-[data-testid="stSidebar"] [data-testid="stSlider"] [data-testid="stTickBarMin"],
-[data-testid="stSidebar"] [data-testid="stSlider"] [data-testid="stTickBarMax"] {
+[data-testid="stSidebar"] [data-testid="stSlider"] [data-testid="stSliderThumbValue"],
+[data-testid="stSidebar"] [data-testid="stSlider"] [data-testid="stSliderTickBar"] {
     color: #FFFFFF !important;
     font-weight: 700 !important;
+    opacity: 1 !important;
 }
-[data-testid="stSidebar"] [data-testid="stSlider"] [data-baseweb="slider"] > div > div {
-    background: rgba(255, 255, 255, 0.45) !important;
+[data-testid="stSidebar"] [data-testid="stSlider"] div:has(> div > [data-testid="stSliderThumbValue"]) > div:first-child {
+    background: rgba(255, 255, 255, 0.55) !important;
 }
-[data-testid="stSidebar"] [data-testid="stSlider"] [role="slider"] {
+[data-testid="stSidebar"] [data-testid="stSlider"] div:has(> [data-testid="stSliderThumbValue"]) {
     background-color: #FFFFFF !important;
     border: 2px solid #0F3D5E !important;
-    box-shadow: 0 0 6px rgba(255, 255, 255, 0.85) !important;
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.9) !important;
 }
 [data-testid="stSidebar"] hr {
     border-color: rgba(255, 255, 255, 0.20) !important;
