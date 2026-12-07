@@ -55,15 +55,90 @@ def inject_custom_css() -> None:
     padding-bottom: 2.5rem;
 }
 
-/* Sidebar cool ocean-mist dengan border halus & kontras input putih */
+/* Sidebar Pacifica Ocean (Deep Navy-Teal) dengan input putih kontras tinggi */
 [data-testid="stSidebar"] {
-    background-color: #E6EFF4;
-    border-right: 1px solid #CBD5E1;
+    background: linear-gradient(180deg, #0F3D5E 0%, #0E5A64 55%, #0F766E 100%);
+    border-right: 1px solid #0B304A;
+}
+[data-testid="stSidebarHeader"] {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding-bottom: 0.75rem !important;
+    margin-bottom: 0.65rem !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.20);
+}
+[data-testid="stSidebarHeader"]::before {
+    content: "Pacifica Retail BI";
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+}
+[data-testid="stSidebarCollapseButton"] button,
+[data-testid="stSidebarCollapseButton"] svg {
+    color: #FFFFFF !important;
+    fill: #FFFFFF !important;
+}
+[data-testid="stSidebar"] h1,
+[data-testid="stSidebar"] h2,
+[data-testid="stSidebar"] h3,
+[data-testid="stSidebar"] h4,
+[data-testid="stSidebar"] h5,
+[data-testid="stSidebar"] p,
+[data-testid="stSidebar"] label,
+[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p,
+[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] span,
+[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] p {
+    color: #F8FAFC !important;
+}
+[data-testid="stSidebar"] .stCaption p {
+    color: #CCFBF1 !important;
+}
+[data-testid="stSidebar"] hr {
+    border-color: rgba(255, 255, 255, 0.20) !important;
+}
+[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] {
+    border-radius: 8px;
+    transition: background-color 0.15s ease;
+}
+[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"]:hover {
+    background-color: rgba(255, 255, 255, 0.12) !important;
+}
+[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"][aria-current="page"] {
+    background-color: rgba(255, 255, 255, 0.22) !important;
+    font-weight: 600;
 }
 [data-testid="stSidebar"] .stSelectbox div[data-baseweb="select"],
 [data-testid="stSidebar"] .stMultiSelect div[data-baseweb="select"],
+[data-testid="stSidebar"] .stDateInput input,
+[data-testid="stSidebar"] .stDateInput div[data-baseweb="input"] {
+    background-color: #FFFFFF !important;
+    color: #0F172A !important;
+}
+[data-testid="stSidebar"] .stSelectbox div[data-baseweb="select"] span,
+[data-testid="stSidebar"] .stMultiSelect div[data-baseweb="select"] span,
 [data-testid="stSidebar"] .stDateInput input {
-    background-color: #FFFFFF;
+    color: #0F172A !important;
+}
+[data-testid="stSidebar"] button[kind="secondary"] {
+    background-color: rgba(255, 255, 255, 0.94) !important;
+    color: #0F3D5E !important;
+    border: none !important;
+    font-weight: 600 !important;
+}
+[data-testid="stSidebar"] button[kind="secondary"] p,
+[data-testid="stSidebar"] button[kind="secondary"] span {
+    color: #0F3D5E !important;
+}
+[data-testid="stSidebar"] [data-baseweb="button-group"] {
+    background-color: rgba(255, 255, 255, 0.94) !important;
+    border-radius: 8px;
+}
+[data-testid="stSidebar"] [data-baseweb="button-group"] button p,
+[data-testid="stSidebar"] [data-baseweb="button-group"] button span {
+    color: #0F172A !important;
 }
 
 /* Panel berborder putih bersih di atas kanvas #EEF3F7 */
@@ -240,16 +315,9 @@ def inject_custom_css() -> None:
 
 
 def render_sidebar_navigation() -> None:
-    """Menu navigasi sidebar rapi dengan ikon Material (menggantikan label mentah 'app')."""
+    """Menu navigasi sidebar rapi dengan ikon Material (judul brand di sebelah panah tutup sidebar)."""
     from streamlit.errors import StreamlitPageNotFoundError
 
-    st.sidebar.markdown(
-        '<div class="sidebar-brand">'
-        '<div class="sidebar-brand-title">Pacifica Retail BI</div>'
-        '<div class="sidebar-brand-sub">Golden Bay Galleria · Data Mart</div>'
-        "</div>",
-        unsafe_allow_html=True,
-    )
     st.sidebar.markdown("##### :material/explore: Navigasi Halaman")
     nav_items = [
         ("app.py", "Ringkasan Eksekutif", ":material/dashboard:"),
