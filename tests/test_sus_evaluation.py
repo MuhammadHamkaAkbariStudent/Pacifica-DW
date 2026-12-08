@@ -76,6 +76,38 @@ def test_sus_template_is_clean_and_empty() -> None:
         evaluate_sus_csv(tpl)
 
 
+def test_evaluate_google_form_csv_export_and_age_filter(tmp_path: Path) -> None:
+    """Memastikan ekspor CSV langsung dari Google Form dipetakan dengan benar."""
+    csv_file = tmp_path / "gform_sus.csv"
+    header = (
+        "Timestamp,Kode Responden,Apakah usia Anda saat ini minimal 18 tahun?,"
+        "Apa status Anda sebagai mahasiswa?,Persetujuan Partisipasi,"
+        "[q1] Saya rasa saya akan sering menggunakan dashboard ini untuk memantau kinerja bisnis.,"
+        "[q2] Saya merasa dashboard ini terlalu rumit padahal seharusnya bisa lebih sederhana.,"
+        "[q3] Saya merasa dashboard ini mudah digunakan.,"
+        "[q4] Saya rasa saya membutuhkan bantuan staf teknis untuk dapat menggunakan dashboard ini.,"
+        '"[q5] Saya menemukan berbagai fitur (filter, grafik, drill-down, simulator) pada dashboard ini terintegrasi dengan baik.",'
+        "[q6] Saya merasa terlalu banyak ketidakkonsistenan tampilan atau interaksi di dalam dashboard ini.,"
+        "[q7] Saya membayangkan kebanyakan orang akan dapat belajar menggunakan dashboard ini dengan sangat cepat.,"
+        "[q8] Saya merasa dashboard ini sangat kaku atau merepotkan ketika digunakan.,"
+        "[q9] Saya merasa sangat percaya diri saat menavigasi dan membaca informasi di dashboard ini.,"
+        "[q10] Saya perlu mempelajari banyak hal terlebih dahulu sebelum dapat mulai menggunakan dashboard ini.,"
+        "Kendala atau Saran Perbaikan (Opsional)\n"
+    )
+    rows = [
+        "2026-12-08 10:00:00,R01,Ya,Mahasiswa TI,Saya bersedia,5,1,5,1,5,1,5,1,5,1,Sudah sangat jelas",
+        "2026-12-08 10:05:00,R02,Tidak,Mahasiswa Non-TI,Saya bersedia,1,5,1,5,1,5,1,5,1,5,Di bawah 18 tahun",
+    ]
+    csv_file.write_text(header + "\n".join(rows) + "\n", encoding="utf-8")
+
+    summary = evaluate_sus_csv(csv_file)
+    assert summary.respondent_count == 1
+    assert summary.mean_score == 100.0
+    assert summary.respondents[0].respondent_id == "R01"
+    assert summary.respondents[0].role_category == "Mahasiswa TI"
+    assert summary.respondents[0].notes == "Sudah sangat jelas"
+
+
 def test_shell_scripts_use_pure_lf_line_endings() -> None:
     """Seluruh skrip scripts/*.sh wajib menggunakan line-ending LF (tanpa CRLF)."""
     scripts_dir = PROJECT_ROOT / "scripts"

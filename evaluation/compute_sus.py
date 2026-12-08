@@ -94,7 +94,42 @@ def classify_sus_score(score: float) -> tuple[str, str, str]:
     return acceptability, grade, adjective
 
 
-def evaluate_sus_csv(csv_path: Path) -> SusSummary:
+def _resolve_column_mapping(fieldnames: Sequence[str]) -> dict[str, str]:
+    """Memetakan header CSV standar maupun ekspor Google Form ke nama kolom kanonik."""
+    if "respondent_id" in fieldnames and all(c in fieldnames for c in QUESTION_COLS):
+        return {
+            "respondent_id": "respondent_id",
+            "role_category": "role_category" if "role_category" in fieldnames else "",
+            "notes": "notes" if "notes" in fieldnames else "",
+            "age_filter": "",
+            **{c: c for c in QUESTION_COLS},
+        }
+
+    mapping: dict[str, str] = {}
+    for col in fieldnames:
+        norm = col.strip()
+        lower = norm.lower()
+        if lower == "kode responden":
+            mapping["respondent_id"] = col
+        elif "status anda sebagai mahasiswa" in lower:
+            mapping["role_category"] = col
+        elif "minimal 18 tahun" in lower:
+            mapping["age_filter"] = col
+        elif lower.startswith("kendala atau saran"):
+            mapping["notes"] = col
+        else:
+            for qcol in QUESTION_COLS:
+                if lower.startswith(f"[{qcol}]") or lower == qcol:
+                    mapping[qcol] = col
+                    break
+
+    missing = [c for c in ["respondent_id", *QUESTION_COLS] if c not in mapping]
+    if missing:
+        raise ValueError(f"Kolom wajib hilang pada CSV SUS: {missing}")
+    return mapping
+
+
+def evaluate_sus_csv(csv_path: Path, include_all_ages: bool = False) -> SusSummary:
     """Membaca berkas CSV responden dan menghitung ringkasan statistik SUS."""
     if not csv_path.exists():
         raise FileNotFoundError(f"Berkas CSV SUS tidak ditemukan: {csv_path}")
@@ -106,31 +141,34 @@ def evaluate_sus_csv(csv_path: Path) -> SusSummary:
         reader = csv.DictReader(fh)
         if reader.fieldnames is None:
             raise ValueError(f"Header CSV kosong pada {csv_path}")
-        missing = [c for c in ["respondent_id", *QUESTION_COLS] if c not in reader.fieldnames]
-        if missing:
-            raise ValueError(f"Kolom wajib hilang pada CSV SUS: {missing}")
+        col_map = _resolve_column_mapping(reader.fieldnames)
 
         for row_num, row in enumerate(reader, start=2):
-            rid = (row.get("respondent_id") or "").strip()
+            rid = (row.get(col_map["respondent_id"]) or "").strip()
             if not rid:
+                continue
+            age_col = col_map.get("age_filter", "")
+            if not include_all_ages and age_col and (row.get(age_col) or "").strip().lower() == "tidak":
                 continue
             if rid in seen_ids:
                 raise ValueError(f"Duplikat respondent_id '{rid}' pada baris {row_num}")
             seen_ids.add(rid)
 
             try:
-                answers = [int(str(row[col]).strip()) for col in QUESTION_COLS]
+                answers = [int(str(row[col_map[col]]).strip()) for col in QUESTION_COLS]
             except (TypeError, ValueError) as exc:
                 raise ValueError(f"Nilai non-integer pada responden '{rid}' (baris {row_num}): {exc}") from exc
 
+            role_col = col_map.get("role_category", "")
+            notes_col = col_map.get("notes", "")
             score = compute_individual_sus(answers)
             respondents.append(
                 RespondentScore(
                     respondent_id=rid,
-                    role_category=(row.get("role_category") or "Unspecified").strip(),
+                    role_category=(row.get(role_col) or "Unspecified").strip() if role_col else "Unspecified",
                     raw_answers=answers,
                     sus_score=score,
-                    notes=(row.get("notes") or "").strip(),
+                    notes=(row.get(notes_col) or "").strip() if notes_col else "",
                 )
             )
 
@@ -216,9 +254,14 @@ def main() -> None:
         default=None,
         help="Opsional: simpan hasil perhitungan JSON ke path ini.",
     )
+    parser.add_argument(
+        "--include-all-ages",
+        action="store_true",
+        help="Sertakan semua responden meskipun kolom saringan usia bernilai 'Tidak'.",
+    )
     args = parser.parse_args()
 
-    summary = evaluate_sus_csv(args.input)
+    summary = evaluate_sus_csv(args.input, include_all_ages=args.include_all_ages)
     report_md = format_markdown_report(summary)
     print(report_md)
 
