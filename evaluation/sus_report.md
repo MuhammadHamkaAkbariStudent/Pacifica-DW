@@ -18,9 +18,12 @@
 | ID Responden | Kategori Peran | Skor SUS | Catatan |
 | --- | --- | --- | --- |
 | `R01` | Mahasiswa Non-TI | **90.00** | sudah baik sekali |
+| `R02` | Mahasiswa TI | **87.50** | - |
 | `R03` | Mahasiswa Non-TI | **80.00** | - |
 | `R04` | Mahasiswa TI | **77.50** | tampilan sudah baik |
 | `R05` | Mahasiswa TI | **77.50** | tidak ada kendala |
+| `R06` | Mahasiswa TI | **85.00** | - |
+| `R07` | Mahasiswa TI | **85.00** | - |
 | `R08` | Mahasiswa TI | **80.00** | - |
 | `R09` | Mahasiswa TI | **77.50** | dashboard sudah baik |
 | `R10` | Mahasiswa Non-TI | **77.50** | - |
@@ -30,10 +33,7 @@
 | `R14` | Mahasiswa TI | **82.50** | - |
 | `R15` | Mahasiswa Non-TI | **82.50** | - |
 | `R16` | Mahasiswa Non-TI | **75.00** | - |
+| `R17` | Mahasiswa TI | **82.50** | - |
 | `R18` | Mahasiswa TI | **80.00** | - |
 | `R19` | Mahasiswa TI | **77.50** | - |
-| `R02` | Mahasiswa TI | **87.50** | - |
-| `R06` | Mahasiswa TI | **85.00** | - |
-| `R07` | Mahasiswa TI | **85.00** | - |
-| `R17` | Mahasiswa TI | **82.50** | - |
 | `R20` | Mahasiswa TI | **87.50** | - |

@@ -69,19 +69,20 @@ Implementasi end-to-end **Data Warehouse (Kimball Galaxy Schema pada PostgreSQL 
 
 ## Dokumentasi Lengkap
 
-- [AGENTS.md](AGENTS.md) — Aturan keras arsitektur, transformasi, rekonsiliasi, dan keamanan proyek.
 - [data/README.md](data/README.md) — Rincian sumber data, adaptasi lokasi, sifat data sintetis, dan lisensi.
 - [docs/architecture.md](docs/architecture.md) — Diagram arsitektur berlapis, Kimball Galaxy Schema, topologi Docker, dan matriks RBAC.
 - [docs/data-dictionary.md](docs/data-dictionary.md) — Kamus data seluruh tabel & view pada 5 schema PostgreSQL 18.
 - [docs/lineage.md](docs/lineage.md) — Data lineage end-to-end dan pemetaan ke-25 aturan transformasi (`CL`, `VL`, `EN`, `FM`).
 - [docs/runbook.md](docs/runbook.md) — Panduan operasional, Airflow, backup/restore, pengujian, dan troubleshooting.
+- [docs/backup_restore_test.md](docs/backup_restore_test.md) — Strategi *Disaster Recovery* (RPO/RTO) dan catatan bukti uji *backup* & *restore*.
 - [evaluation/sus_instrument.md](evaluation/sus_instrument.md) — Protokol uji ketergunaan, 10 butir kuesioner SUS, dan panduan penggunaan `evaluation/compute_sus.py`.
+- [evaluation/sus_report.md](evaluation/sus_report.md) — Hasil akhir evaluasi **System Usability Scale (SUS)** (`n = 20` responden, rata-rata **`80,75 / 100`**, *Acceptable* — *Grade A*).
 
 ---
 
 ## Status Tahapan Proyek
-- [x] **Tahap 1:** Fondasi repositori (Git, `.gitignore`, `.gitattributes`, `.env.example`, `AGENTS.md`, dan kerangka direktori).
+- [x] **Tahap 1:** Fondasi repositori (Git, `.gitignore`, `.gitattributes`, `.env.example`, dan kerangka direktori).
 - [x] **Tahap 2:** Docker PostgreSQL 18, DDL schema/tabel/view, seed dimensi, dan inisialisasi RBAC (4 role).
 - [x] **Tahap 3:** Pipeline ETL Python 25 aturan, integrasi Nager.Date Holiday API v3 + fallback cache, validasi, dan uji rekonsiliasi.
 - [x] **Tahap 4:** Dashboard interaktif 4 halaman Streamlit + Plotly di atas `schema mart` (`role_bi_viewer`) + pengujian `AppTest`.
-- [x] **Tahap 5:** Orkestrasi Apache Airflow (`dw_initial_load`), skrip backup/restore terverifikasi, instrumen evaluasi SUS, dan dokumentasi teknis lengkap.
+- [x] **Tahap 5:** Orkestrasi Apache Airflow (`dw_initial_load`), skrip backup/restore terverifikasi, evaluasi SUS (`n = 20`, skor `80,75/100`), dokumentasi lengkap, dan dukungan deployment Streamlit Community Cloud + Supabase (`scripts/migrate_to_supabase.py`).
